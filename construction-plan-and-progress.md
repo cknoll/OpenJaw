@@ -192,3 +192,7 @@ See `config-example.toml` and `secrets-example.toml` for complete configuration 
 5. Agent core logic (agent/agent.py)
 6. CLI interface (main.py)
 7. Individual tools (filesystem, shell, web, memory)
+
+---
+
+!!TODO-AIDER: Critically revise above plan. You will have to execute it in the future. Add remarks (!!) or questions (??) where you think they are appropriate. Fix small errors (like typos) yourself.
