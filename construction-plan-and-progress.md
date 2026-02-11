@@ -198,21 +198,6 @@ See `config-example.toml` and `secrets-example.toml` for complete configuration 
 
 Note: Security improvements will be added incrementally as this is a proof of concept.
 
-## Ordered Implementation Plan
-
-(noted as unordered list to allow HD to easily change the order, but the order in which it is written matters)
-
-- Configuration loading and validation (config.toml/secrets.toml)
-- Logging setup with colored CLI output
-- CLI interface with proper error handling
-- LLM client wrapper with error handling and rate limit exception handling
-- Basic tool registry and simple tools (filesystem read/write)
-- Conversation history with persistence and session management
-- Agent core logic with basic tool execution
-- Advanced tools (shell, web, memory)
-- Security improvements (input validation, audit logging)
-- Cron integration and scheduling
-
 ## Session Management
 
 OpenJaw uses a session-based approach similar to OpenClaw:
@@ -254,6 +239,28 @@ The following items are noted for future consideration but not part of the initi
 - Plugin system for custom tools
 - Resource limits (CPU, memory, disk usage)
 
-## Outstanding Questions
+## Ordered Implementation Plan
 
-?? **Async Context Management:** Could you clarify what "proper async context management" means and what problems it solves? This would help determine if it's needed for the initial implementation.
+(noted as unordered list to allow HD to easily change the order, but the order in which it is written matters)
+
+- Configuration loading and validation (config.toml/secrets.toml)
+- Logging setup with colored CLI output
+- CLI interface with proper error handling
+- LLM client wrapper with error handling and rate limit exception handling
+- Basic tool registry and simple tools (filesystem read/write)
+- Conversation history with persistence and session management
+- Agent core logic with basic tool execution
+- Advanced tools (shell, web, memory)
+- Cron integration and scheduling
+- Security improvements (input validation, audit logging)
+
+
+---
+
+## Progress Notes
+
+(this section hosts notes on how the implementation progresses and what are current challenges.)
+
+---
+
+!!TODO-AIDER: Currently there is no test strategy defined. I think the project might be difficult to test because tests should not consume paid tokens, and tool-callings must run in a separate way (at least in a separate directory, with their own test-data). Nevertheless there should be unittests. I want pytest to be used for this. There is already a dummy python file for this. Please add a simple but viable test strategy to the above architecture plan.
