@@ -239,6 +239,98 @@ The following items are noted for future consideration but not part of the initi
 - Plugin system for custom tools
 - Resource limits (CPU, memory, disk usage)
 
+## Test Strategy
+
+### Testing Framework
+- **pytest**: Primary testing framework
+- **pytest-asyncio**: For testing async functions
+- **unittest.mock**: For mocking external dependencies
+
+### Test Categories
+
+#### 1. Unit Tests (No External Dependencies)
+- **Configuration**: Test TOML parsing, validation, defaults
+- **Tool Registry**: Test tool registration, schema validation
+- **Conversation History**: Test message storage, retrieval, limits
+- **Memory Storage**: Test markdown file operations (using temp directories)
+- **Prompt Building**: Test system prompt construction
+- **Response Parsing**: Test tool call extraction from mock LLM responses
+
+#### 2. Integration Tests (Mocked External Services)
+- **LLM Client**: Mock API responses, test error handling
+- **Tool Execution**: Mock tool results, test execution flow
+- **Agent Core**: Mock LLM responses with tool calls, test full conversation loop
+
+#### 3. Tool Tests (Isolated Environment)
+- **Test Data Directory**: `tests/test_data/` with sample files
+- **Temporary Directories**: Use `pytest.tmp_path` for file operations
+- **Shell Commands**: Whitelist safe commands for testing (`echo`, `ls`, `pwd`)
+- **Web Tools**: Mock HTTP responses using `responses` library
+
+### Test Structure
+```
+tests/
+├── __init__.py
+├── conftest.py              # pytest fixtures and configuration
+├── test_config.py           # Configuration loading tests
+├── test_core.py             # Agent core logic tests
+├── test_tools/
+│   ├── __init__.py
+│   ├── test_registry.py     # Tool registry tests
+│   ├── test_filesystem.py   # File operation tests
+│   ├── test_shell.py        # Shell command tests (safe commands only)
+│   ├── test_web.py          # HTTP request tests (mocked)
+│   └── test_memory.py       # Memory operation tests
+├── test_agent/
+│   ├── __init__.py
+│   ├── test_llm.py          # LLM client tests (mocked)
+│   ├── test_agent.py        # Agent conversation loop tests
+│   └── test_prompts.py      # Prompt building tests
+├── test_memory/
+│   ├── __init__.py
+│   ├── test_conversation.py # Conversation history tests
+│   └── test_storage.py      # Markdown storage tests
+└── test_data/               # Sample files for testing
+    ├── sample.txt
+    ├── sample.json
+    └── memories/
+        └── test_memory.md
+```
+
+### Mock Strategy for LLM Calls
+- **No Real API Calls**: All LLM interactions mocked
+- **Response Templates**: Pre-defined mock responses for different scenarios
+- **Tool Call Mocking**: Mock responses that include tool calls
+- **Error Scenarios**: Mock rate limits, API errors, malformed responses
+
+### Test Fixtures (conftest.py)
+- `temp_workspace`: Temporary directory for file operations
+- `mock_llm_client`: Mocked LLM client with configurable responses
+- `sample_config`: Valid configuration for testing
+- `tool_registry`: Pre-populated tool registry for tests
+
+### Running Tests
+```bash
+# All tests
+pytest
+
+# Specific test categories
+pytest tests/test_tools/
+pytest tests/test_agent/
+
+# With coverage
+pytest --cov=src/openjaw
+
+# Verbose output
+pytest -v
+```
+
+### Test Guidelines
+- **Isolation**: Each test runs in isolation with fresh fixtures
+- **No Side Effects**: Tests don't modify global state or real files
+- **Fast Execution**: All tests should complete quickly (no real API calls)
+- **Deterministic**: Tests produce consistent results across runs
+
 ## Ordered Implementation Plan
 
 (noted as unordered list to allow HD to easily change the order, but the order in which it is written matters)
@@ -251,16 +343,13 @@ The following items are noted for future consideration but not part of the initi
 - Conversation history with persistence and session management
 - Agent core logic with basic tool execution
 - Advanced tools (shell, web, memory)
-- Cron integration and scheduling
 - Security improvements (input validation, audit logging)
+- Cron integration and scheduling
 
+**Note**: Unit tests should be written alongside each component during implementation.
 
 ---
 
 ## Progress Notes
 
 (this section hosts notes on how the implementation progresses and what are current challenges.)
-
----
-
-!!TODO-AIDER: Currently there is no test strategy defined. I think the project might be difficult to test because tests should not consume paid tokens, and tool-callings must run in a separate way (at least in a separate directory, with their own test-data). Nevertheless there should be unittests. I want pytest to be used for this. There is already a dummy python file for this. Please add a simple but viable test strategy to the above architecture plan.
