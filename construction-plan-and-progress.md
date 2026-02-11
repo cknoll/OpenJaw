@@ -195,4 +195,67 @@ See `config-example.toml` and `secrets-example.toml` for complete configuration 
 
 ---
 
-!!TODO-AIDER: Critically revise above plan. You will have to execute it in the future. Add remarks (!!) or questions (??) where you think they are appropriate. Fix small errors (like typos) yourself.
+## Critical Review and Remarks
+
+!! **Architecture Concerns:**
+- The project structure shows `bootstrap/` module but it's never explained what this is for
+- Missing error handling strategy across all components
+- No mention of logging configuration or structured logging
+- Security model is too simplistic - need more granular permissions
+
+?? **Questions for Implementation:**
+- Should we support streaming responses from LLMs for better UX?
+- How do we handle rate limiting from different LLM providers?
+- What's the fallback strategy if primary LLM provider is down?
+- Should tool execution be sandboxed further (containers, chroot)?
+
+!! **Configuration Issues:**
+- TOML parsing library not mentioned in key technologies
+- Need validation schema for config files
+- Missing environment variable override support
+- No hot-reload capability for config changes
+
+!! **Memory System Concerns:**
+- Markdown-based storage might not scale well
+- No indexing or search capability mentioned
+- Missing memory cleanup/archival strategy
+- Conversation history could grow unbounded
+
+?? **Tool System Questions:**
+- How do we handle tool dependencies (e.g., tool A needs output from tool B)?
+- Should tools be able to call other tools?
+- What's the timeout strategy for long-running tools?
+- How do we handle tool versioning/updates?
+
+!! **Implementation Order Revision:**
+The suggested order should be:
+1. Configuration loading and validation (config.toml/secrets.toml)
+2. Logging setup
+3. LLM client wrapper with error handling
+4. Basic tool registry and simple tools (filesystem read/write)
+5. Conversation history with persistence
+6. Agent core logic with basic tool execution
+7. CLI interface with proper error handling
+8. Advanced tools (shell, web, memory)
+9. Cron integration and scheduling
+
+!! **Missing Components:**
+- Input validation and sanitization
+- Proper async context management
+- Graceful shutdown handling
+- Health checks for external dependencies
+- Metrics and monitoring hooks
+- Plugin system for custom tools
+
+!! **Security Additions Needed:**
+- Input sanitization for all tool parameters
+- Audit logging for all tool executions
+- Resource limits (CPU, memory, disk usage)
+- Network access controls
+- File system access controls beyond directory whitelisting
+
+?? **Scalability Questions:**
+- How do we handle multiple concurrent conversations?
+- Should we support conversation persistence across restarts?
+- What's the strategy for handling large file operations?
+- How do we manage memory usage with long conversations?
