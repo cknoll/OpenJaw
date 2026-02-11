@@ -48,36 +48,32 @@ Here's a basic architecture for a Python-based simplified version of an OpenClaw
 
 ## Project Structure
 
-!!TODO-AIDER: merge the following two tree layouts into one
-
 ```
-openjaw/pyopenjaw-repo/src/openjaw/
-├── __init__.py
-├── core.py
-├── cli.py
-├── release.py
-├── agent/
-│   ├── __init__.py
-│   ├── llm.py             # LLM client wrapper
-│   ├── agent.py           # Main agent logic (conversation loop)
-│   └── prompts.py         # System prompt templates
-├── tools/
-│   ├── __init__.py
-│   ├── registry.py        # Tool registration and management
-│   ├── executor.py        # Tool execution logic
-│   ├── filesystem.py      # File operation tools
-│   ├── shell.py           # Shell command tools
-│   ├── web.py             # HTTP request tools
-│   └── memory.py          # Memory management tools
-├── memory/
-│   ├── __init__.py
-│   ├── base.py
-│   ├── conversation.py    # Conversation history management
-│   └── storage.py         # Markdown file operations
-
-
 openjaw/
-├── pyopenjaw-repo/        # repo for above python project
+├── pyopenjaw-repo/        # repo for python project
+│   ├── src/openjaw/
+│   │   ├── __init__.py
+│   │   ├── core.py
+│   │   ├── cli.py
+│   │   ├── release.py
+│   │   ├── agent/
+│   │   │   ├── __init__.py
+│   │   │   ├── llm.py             # LLM client wrapper
+│   │   │   ├── agent.py           # Main agent logic (conversation loop)
+│   │   │   └── prompts.py         # System prompt templates
+│   │   ├── tools/
+│   │   │   ├── __init__.py
+│   │   │   ├── registry.py        # Tool registration and management
+│   │   │   ├── executor.py        # Tool execution logic
+│   │   │   ├── filesystem.py      # File operation tools
+│   │   │   ├── shell.py           # Shell command tools
+│   │   │   ├── web.py             # HTTP request tools
+│   │   │   └── memory.py          # Memory management tools
+│   │   └── memory/
+│   │       ├── __init__.py
+│   │       ├── base.py
+│   │       ├── conversation.py    # Conversation history management
+│   │       └── storage.py         # Markdown file operations
 ├── workspace/             # files which are created/modified by the agent
 │   ├── memories/          # Directory for .md mid term memory files
 │   │   ├── 2026-02-11.md  # file for a specific day
@@ -89,10 +85,8 @@ openjaw/
 │   ├── USER.md
 ├── cron/                  # specifications of jobs that should run at specific points in time
 ├── logs/                  # log files
-├── config.toml             # Configuration (settings)
-├── secrets.toml             # Configuration (API keys etc)
-
-
+├── config.toml            # Configuration (settings)
+└── secrets.toml           # Configuration (API keys etc)
 ```
 
 ## Key Technologies
@@ -120,29 +114,31 @@ openjaw/
 8. Loop continues
 
 
-!!TODO-AIDER: change this to toml and split into secrets and config
+## Configuration Examples
 
-## Configuration Example (config.yaml)
+### config.toml
+```toml
+[api]
+provider = "anthropic"  # or "openai"
+model = "claude-sonnet-4-5-20250929"
 
-api:
-  provider: "anthropic"  # or "openai"
-  api_key: "your-api-key"
-  model: "claude-sonnet-4-5-20250929"
+[tools]
+enabled = ["filesystem", "shell", "web", "memory"]
 
-tools:
-  enabled:
-    - filesystem
-    - shell
-    - web
-    - memory
+[tools.shell]
+allowed_commands = ["ls", "pwd", "cat", "grep"]  # whitelist
+require_confirmation = true
 
-  shell:
-    allowed_commands: ["ls", "pwd", "cat", "grep"]  # whitelist
-    require_confirmation: true
+[memory]
+directory = "./memories"
+max_file_size = 10000  # characters
+```
 
-memory:
-  directory: "./memories"
-  max_file_size: 10000  # characters
+### secrets.toml
+```toml
+[api]
+api_key = "your-api-key"
+```
 
 ## Core Classes
 
