@@ -1,0 +1,64 @@
+# OpenJaw Configuration Example
+# Copy this to config.toml and customize for your setup
+
+# Default LLM provider to use
+[llm]
+default_provider = "anthropic"
+default_model = "claude-3-5-sonnet-20241022"
+
+# LLM Provider Configurations
+[llm.providers.anthropic]
+base_url = "https://api.anthropic.com"
+models = [
+    { name = "claude-3-5-sonnet-20241022", alias = "sonnet-3-5", max_tokens = 200000 },
+    { name = "claude-3-5-haiku-20241022", alias = "haiku-3-5", max_tokens = 200000 },
+    { name = "claude-3-opus-20240229", alias = "opus-3", max_tokens = 200000 }
+]
+
+[llm.providers.openai]
+base_url = "https://api.openai.com/v1"
+models = [
+    { name = "gpt-4o", alias = "gpt-4o", max_tokens = 128000 },
+    { name = "gpt-4o-mini", alias = "gpt-4o-mini", max_tokens = 128000 },
+    { name = "gpt-3.5-turbo", alias = "gpt-3.5", max_tokens = 16385 }
+]
+
+[llm.providers.ollama]
+# base_url = "http://localhost:11434"  # default
+base_url = "http://localhost:11435"     # with GPU enabled
+models = [
+    { name = "llama3.2", alias = "llama3.2", max_tokens = 131072 },
+    { name = "qwen2.5", alias = "qwen2.5", max_tokens = 32768 },
+    { name = "mistral", alias = "mistral", max_tokens = 32768 }
+]
+
+# Tool Configuration
+[tools]
+enabled = ["filesystem", "shell", "web", "memory"]
+
+[tools.shell]
+allowed_commands = ["ls", "pwd", "cat", "grep", "find", "head", "tail", "wc"]
+require_confirmation = true
+timeout_seconds = 30
+
+[tools.filesystem]
+allowed_directories = ["./workspace", "./memories", "./logs"]
+max_file_size = 1048576  # 1MB in bytes
+
+[tools.web]
+timeout_seconds = 30
+max_response_size = 1048576  # 1MB
+allowed_domains = []  # empty means all domains allowed
+
+# Memory Configuration
+[memory]
+directory = "./workspace/memories"
+max_file_size = 10000  # characters
+auto_save_interval = 300  # seconds
+
+# Logging Configuration
+[logging]
+level = "INFO"
+directory = "./logs"
+max_file_size = 10485760  # 10MB
+backup_count = 5

@@ -121,35 +121,13 @@ openjaw/
 8. Loop continues
 
 
-## Configuration Examples
+## Configuration
 
-!!TODO-AIDER: the config examples should live in the actual toml files (see above project structure). Also the config files should define multiple llm-connections (anthropic, openai, local ollama, ) to simplify switching between providers and models (note that one provider might offer different models).
-Your task is to generate the two -example.toml files with the appropriate internal structure.
+Configuration is split into two files:
+- `config.toml`: General settings, tool configuration, and LLM provider definitions
+- `secrets.toml`: API keys and sensitive information (never commit to version control)
 
-### config.toml
-```toml
-[api]
-provider = "anthropic"  # or "openai"
-model = "claude-sonnet-4-5-20250929"
-alias = "sonnet-4-5"
-
-[tools]
-enabled = ["filesystem", "shell", "web", "memory"]
-
-[tools.shell]
-allowed_commands = ["ls", "pwd", "cat", "grep"]  # whitelist
-require_confirmation = true
-
-[memory]
-directory = "./memories"
-max_file_size = 10000  # characters
-```
-
-### secrets.toml
-```toml
-[api]
-api_key = "your-api-key"
-```
+See `config-example.toml` and `secrets-example.toml` for complete configuration examples with multiple LLM providers (Anthropic, OpenAI, Ollama) and model definitions.
 
 ## Core Classes
 
