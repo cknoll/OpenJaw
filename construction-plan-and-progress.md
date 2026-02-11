@@ -56,6 +56,9 @@ openjaw/
 │   │   ├── core.py
 │   │   ├── cli.py
 │   │   ├── release.py
+│   │   ├── bootstrap/
+│   │   │   ├── __init__.py
+│   │   │   └── base.py
 │   │   ├── agent/
 │   │   │   ├── __init__.py
 │   │   │   ├── llm.py             # LLM client wrapper
@@ -74,6 +77,10 @@ openjaw/
 │   │       ├── base.py
 │   │       ├── conversation.py    # Conversation history management
 │   │       └── storage.py         # Markdown file operations
+│   ├── pyproject.toml
+│   ├── README.md
+│   ├── config-example.toml
+│   ├── secrets-example.toml
 ├── workspace/             # files which are created/modified by the agent
 │   ├── memories/          # Directory for .md mid term memory files
 │   │   ├── 2026-02-11.md  # file for a specific day
@@ -116,11 +123,15 @@ openjaw/
 
 ## Configuration Examples
 
+!!TODO-AIDER: the config examples should live in the actual toml files (see above project structure). Also the config files should define multiple llm-connections (anthropic, openai, local ollama, ) to simplify switching between providers and models (note that one provider might offer different models).
+Your task is to generate the two -example.toml files with the appropriate internal structure.
+
 ### config.toml
 ```toml
 [api]
 provider = "anthropic"  # or "openai"
 model = "claude-sonnet-4-5-20250929"
+alias = "sonnet-4-5"
 
 [tools]
 enabled = ["filesystem", "shell", "web", "memory"]
