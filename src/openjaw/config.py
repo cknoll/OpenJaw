@@ -58,12 +58,24 @@ class LoggingConfig:
 
 
 @dataclass
+class BootstrapConfig:
+    """Bootstrap configuration."""
+    ai_name: str = "Aladin"
+    ai_vibe: str = "Helpful and cautious"
+    user_name: str = "User"
+    user_pronouns: str = "_(to learn)_"
+    user_timezone: str = "_(to learn)_"
+    user_notes: str = "Just met during bootstrap."
+
+
+@dataclass
 class Config:
     """Main configuration class."""
     llm: LLMConfig
     tools: ToolsConfig = field(default_factory=ToolsConfig)
     memory: MemoryConfig = field(default_factory=MemoryConfig)
     logging: LoggingConfig = field(default_factory=LoggingConfig)
+    bootstrap: BootstrapConfig = field(default_factory=BootstrapConfig)
 
 
 class ConfigError(Exception):
@@ -183,11 +195,23 @@ def _create_config(data: Dict[str, Any]) -> Config:
         backup_count=logging_data.get("backup_count", 5)
     )
     
+    # Parse bootstrap config
+    bootstrap_data = data.get("bootstrap", {})
+    bootstrap_config = BootstrapConfig(
+        ai_name=bootstrap_data.get("ai_name", "Aladin"),
+        ai_vibe=bootstrap_data.get("ai_vibe", "Helpful and cautious"),
+        user_name=bootstrap_data.get("user_name", "User"),
+        user_pronouns=bootstrap_data.get("user_pronouns", "_(to learn)_"),
+        user_timezone=bootstrap_data.get("user_timezone", "_(to learn)_"),
+        user_notes=bootstrap_data.get("user_notes", "Just met during bootstrap.")
+    )
+
     return Config(
         llm=llm_config,
         tools=tools_config,
         memory=memory_config,
-        logging=logging_config
+        logging=logging_config,
+        bootstrap=bootstrap_config
     )
 
 
