@@ -130,3 +130,7 @@ def main():
     finally:
         if logger:
             logger.info("OpenJaw CLI shutting down")
+
+
+if __name__ == "__main__":
+    main()
