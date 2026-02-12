@@ -6,6 +6,9 @@ import sys
 from io import StringIO
 from datetime import datetime
 
+# for manual interactive debugging
+from ipydex import IPS
+
 from src.openjaw.cli import main
 
 
@@ -24,7 +27,7 @@ class TestCLI(unittest.TestCase):
         """Test that --debug flag produces debug message with timestamp via actual CLI call."""
         import subprocess
         import re
-        
+
         # Run the actual CLI command with debug flag
         result = subprocess.run(
             [sys.executable, '-m', 'openjaw.cli', '--validate-only', '--debug'],
@@ -32,19 +35,19 @@ class TestCLI(unittest.TestCase):
             text=True,
             cwd='.'
         )
-        
+
         # Check that the command succeeded
         self.assertEqual(result.returncode, 0, f"CLI failed with stderr: {result.stderr}")
-        
+
         # Check that debug output contains a message about debugging mode
-        debug_output = result.stderr  # Debug logs typically go to stderr
+        debug_output = result.stdout
         self.assertIn('debugging mode', debug_output.lower())
-        
+
         # Check for timestamp format (YYYY-MM-DD HH:MM:SS) in the debug output
         timestamp_pattern = r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}'
-        self.assertRegex(debug_output, timestamp_pattern, 
+        self.assertRegex(debug_output, timestamp_pattern,
                         "Debug output should contain a properly formatted timestamp")
-        
+
         # Verify validation message was printed to stdout
         self.assertIn("Configuration is valid!", result.stdout)
 
