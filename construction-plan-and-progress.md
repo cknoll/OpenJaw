@@ -2,6 +2,17 @@
 
 This file is used for human-ai-cooperation. It contains the overall goal the planned intermediate steps, current progress status and useful thoughts. It will be edited both by the human developer ("HD") and by the ai agent.
 
+
+Before the actual construction plan the following general rules for you (aider) should be established (like an AGENTS.md file):
+
+- if you generate files, please look if they are present and ask me (HD) to add them to the context if necessary.
+- generate tests in a separate run. e.g. generate the ordinary code, then ask "Should I generate a unittest for this?"
+- do not run commands (apart from git commits), but print them for me to copy them.
+- do not change too much in one run. If you think it will be too much make a suggestion how to split up the task and then process it stepwise.
+- you can assume the python project to be installed with `pip install -e .`
+- honor the DRY-principle: Don't repeat yourself. E.g. try to avoid redundant data for unittests and config-examples.
+- prevent space-chars on empty lines.
+
 ---
 
 OpenClaw is a node-based personal AI assistant that runs locally on users own devices and integrates with messaging platforms like WhatsApp, Telegram, Slack, Discord, and others. It can perform tasks like browser automation, file operations, and executing shell commands. It also has a connection to cron to be able to schedule tasks, check on changed input data etc.
