@@ -2,6 +2,7 @@
 
 import sys
 import argparse
+import asyncio
 from pathlib import Path
 
 from .config import load_config, validate_config, ConfigError

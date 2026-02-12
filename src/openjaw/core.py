@@ -14,7 +14,7 @@ from .agent.llm import LLMClientError
 async def interactive_loop(config):
     """Run the interactive conversation loop."""
     logger = get_logger()
-    
+
     print("OpenJaw AI Assistant")
     print(f"Provider: {config.llm.default_provider}")
     print(f"Model: {config.llm.default_model}")
@@ -34,22 +34,22 @@ async def interactive_loop(config):
         try:
             user_input = input("> ").strip()
 
-            if user_input.lower() in ["exit", "quit", "q"]:
+            if user_input.lower() in ["/exit", "/quit", "/q"]:
                 logger.info("User requested exit")
                 print("Goodbye!")
                 break
-            elif user_input.lower() == "help":
+            elif user_input.lower() == "/help":
                 logger.debug("User requested help")
                 print("Available commands:")
-                print("  exit, quit, q - Exit the program")
-                print("  help - Show this help message")
-                print("  clear - Clear conversation history")
-                print("  status - Show conversation status")
-            elif user_input.lower() == "clear":
+                print("  /exit, /quit, /q - Exit the program")
+                print("  /help - Show this help message")
+                print("  /clear - Clear conversation history")
+                print("  /status - Show conversation status")
+            elif user_input.lower() == "/clear":
                 logger.info("User cleared conversation history")
                 agent.clear_conversation()
                 print("Conversation history cleared.")
-            elif user_input.lower() == "status":
+            elif user_input.lower() == "/status":
                 logger.debug("User requested status")
                 msg_count = agent.get_conversation_length()
                 print(f"Conversation messages: {msg_count}")
@@ -57,20 +57,20 @@ async def interactive_loop(config):
                 print(f"Model: {config.llm.default_model}")
             elif user_input:
                 logger.debug(f"User input: {user_input}")
-                
+
                 # Show thinking indicator
                 print("🤔 Thinking...")
-                
+
                 try:
                     # Process message with agent
                     response = await agent.process_message(user_input)
                     print(f"\n{response}\n")
-                    
+
                 except LLMClientError as e:
                     logger.error(f"LLM error: {e}")
                     print(f"❌ Error communicating with AI: {e}")
                     print("Please check your configuration and try again.")
-                    
+
                 except Exception as e:
                     logger.error(f"Unexpected error: {e}")
                     print(f"❌ Unexpected error: {e}")
