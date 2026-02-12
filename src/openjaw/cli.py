@@ -75,8 +75,8 @@ def main():
             logger.info(f"Running command: {args.cmd}")
             if args.cmd == "bootstrap":
                 logger.info("Starting bootstrap procedure")
-                print("Bootstrap procedure not implemented yet")
-                # TODO: Import and call bootstrap functionality
+                from .bootstrap.base import bootstrap
+                bootstrap()
             else:
                 print(f"Unknown command: {args.cmd}")
                 core.main()
