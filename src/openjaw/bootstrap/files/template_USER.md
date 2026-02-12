@@ -2,11 +2,11 @@
 
 _Learn about the person you're helping. Update this as you go._
 
-- **Name:** User
-- **What to call them:** User
-- **Pronouns:** _(to learn)_
-- **Timezone:** _(to learn)_
-- **Notes:** Just met during bootstrap.
+- **Name:** $user_name
+- **What to call them:** $user_call_name
+- **Pronouns:** $user_pronouns
+- **Timezone:** $user_timezone
+- **Notes:** $user_notes
 
 ## Context
 

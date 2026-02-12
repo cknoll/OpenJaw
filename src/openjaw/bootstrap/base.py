@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+from string import Template
 
 # This module will handle:
 # - asking key questions to the user
@@ -32,49 +33,41 @@ def bootstrap():
     user_timezone = input("What's your timezone? (optional): ").strip() or "_(to learn)_"
     user_notes = input("Any initial notes about yourself? [Just met during bootstrap.]: ").strip() or "Just met during bootstrap."
     
-    # Create IDENTITY.md based on template with user input
-    identity_content = f"""# IDENTITY.md - Who Am I?
-
-- **Name:** {ai_name}
-- **Creature:** AI assistant
-- **Vibe:** {ai_vibe}
-
----
-
-This is who I'm becoming. Quick to help, careful with actions.
-"""
+    # Template directory
+    template_dir = Path(__file__).parent / "files"
+    
+    # Create IDENTITY.md from template
+    identity_template_path = template_dir / "template_IDENTITY.md"
+    with open(identity_template_path, "r") as f:
+        identity_template = Template(f.read())
+    
+    identity_content = identity_template.substitute(
+        ai_name=ai_name,
+        ai_vibe=ai_vibe
+    )
     
     identity_path = workspace_dir / "IDENTITY.md"
     with open(identity_path, "w") as f:
         f.write(identity_content)
     
-    # Create USER.md based on template with user input
-    user_content = f"""# USER.md - About Your Human
-
-_Learn about the person you're helping. Update this as you go._
-
-- **Name:** {user_name}
-- **What to call them:** {user_call_name}
-- **Pronouns:** {user_pronouns}
-- **Timezone:** {user_timezone}
-- **Notes:** {user_notes}
-
-## Context
-
-_(What do they care about? What projects are they working on? What annoys them? What makes them laugh? Build this over time.)_
-
----
-
-The more you know, the better you can help. But remember — you're learning about a person, not building a dossier. Respect the difference.
-"""
+    # Create USER.md from template
+    user_template_path = template_dir / "template_USER.md"
+    with open(user_template_path, "r") as f:
+        user_template = Template(f.read())
+    
+    user_content = user_template.substitute(
+        user_name=user_name,
+        user_call_name=user_call_name,
+        user_pronouns=user_pronouns,
+        user_timezone=user_timezone,
+        user_notes=user_notes
+    )
     
     user_path = workspace_dir / "USER.md"
     with open(user_path, "w") as f:
         f.write(user_content)
     
-    # Copy other template files to workspace
-    template_dir = Path(__file__).parent / "files"
-    
+    # Copy other template files to workspace (no templating needed)
     # Copy HEARTBEAT.md template
     heartbeat_src = template_dir / "template_HEARTBEAT.md"
     heartbeat_dst = workspace_dir / "HEARTBEAT.md"
@@ -82,11 +75,12 @@ The more you know, the better you can help. But remember — you're learning abo
         with open(heartbeat_src, "r") as src, open(heartbeat_dst, "w") as dst:
             dst.write(src.read())
     
-    # Copy SOUL.md template (using content as is)
+    # Copy SOUL.md template
+    soul_src = template_dir / "template_SOUL.md"
     soul_dst = workspace_dir / "SOUL.md"
-    with open(soul_dst, "w") as f:
-        # Using the content from template_SOUL.md as provided
-        f.write(open(template_dir / "template_SOUL.md", "r").read())
+    if soul_src.exists():
+        with open(soul_src, "r") as src, open(soul_dst, "w") as dst:
+            dst.write(src.read())
     
     # Create memories directory
     memories_dir = workspace_dir / "memories"
