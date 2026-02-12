@@ -10,8 +10,13 @@ from openjaw.config import (
 )
 
 
-# TODO-AIDER: honor the DRY-principle: Don't repeat yourself. load config content from example config files.
-# the directory which contains them is two directories up from openjaw.core module
+def _get_example_config_dir():
+    """Get the directory containing example config files."""
+    # Two directories up from openjaw.core module
+    import openjaw.core
+    core_path = Path(openjaw.core.__file__).parent
+    return core_path.parent.parent
+
 
 class TestConfig(unittest.TestCase):
     """Test configuration loading and validation."""
@@ -24,31 +29,21 @@ class TestConfig(unittest.TestCase):
 
     def test_load_basic_config(self):
         """Test loading a basic configuration."""
-        config_content = '''
-[llm]
-default_provider = "anthropic"
-default_model = "claude-3-5-sonnet-20241022"
-
-[llm.providers.anthropic]
-base_url = "https://api.anthropic.com"
-models = [
-    { name = "claude-3-5-sonnet-20241022", alias = "sonnet-3-5", max_tokens = 200000 }
-]
-
-[tools]
-enabled = ["filesystem"]
-
-[memory]
-directory = "./workspace/memories"
-
-[logging]
-level = "INFO"
-'''
-
-        secrets_content = '''
-[llm.providers.anthropic]
-api_key = "test-api-key"
-'''
+        example_config_dir = _get_example_config_dir()
+        
+        # Load content from example files
+        config_content = (example_config_dir / "config-example.toml").read_text()
+        secrets_content = (example_config_dir / "secrets-example.toml").read_text()
+        
+        # Replace example API key with test key
+        secrets_content = secrets_content.replace(
+            'api_key = "your-anthropic-api-key-here"',
+            'api_key = "test-api-key"'
+        )
+        secrets_content = secrets_content.replace(
+            'api_key = "your-openai-api-key-here"',
+            'api_key = "test-openai-key"'
+        )
 
         self.config_path.write_text(config_content)
         self.secrets_path.write_text(secrets_content)
@@ -59,8 +54,8 @@ api_key = "test-api-key"
         self.assertEqual(config.llm.default_model, "claude-3-5-sonnet-20241022")
         self.assertIn("anthropic", config.llm.providers)
         self.assertEqual(config.llm.providers["anthropic"].api_key, "test-api-key")
-        self.assertEqual(len(config.llm.providers["anthropic"].models), 1)
-        self.assertEqual(config.tools.enabled, ["filesystem"])
+        self.assertEqual(len(config.llm.providers["anthropic"].models), 3)  # Updated to match example config
+        self.assertEqual(config.tools.enabled, ["filesystem", "shell", "web", "memory"])  # Updated to match example config
 
     def test_config_file_not_found(self):
         """Test error when config file doesn't exist."""
@@ -117,22 +112,27 @@ api_key = "test-api-key"
 
     def test_get_model_by_alias(self):
         """Test getting model by alias."""
-        config_content = '''
-[llm]
-default_provider = "anthropic"
-default_model = "sonnet-3-5"
-
-[llm.providers.anthropic]
-base_url = "https://api.anthropic.com"
-models = [
-    { name = "claude-3-5-sonnet-20241022", alias = "sonnet-3-5", max_tokens = 200000 }
-]
-'''
-
-        secrets_content = '''
-[llm.providers.anthropic]
-api_key = "test-api-key"
-'''
+        example_config_dir = _get_example_config_dir()
+        
+        # Load content from example files
+        config_content = (example_config_dir / "config-example.toml").read_text()
+        secrets_content = (example_config_dir / "secrets-example.toml").read_text()
+        
+        # Modify config to use alias as default model
+        config_content = config_content.replace(
+            'default_model = "claude-3-5-sonnet-20241022"',
+            'default_model = "sonnet-3-5"'
+        )
+        
+        # Replace example API key with test key
+        secrets_content = secrets_content.replace(
+            'api_key = "your-anthropic-api-key-here"',
+            'api_key = "test-api-key"'
+        )
+        secrets_content = secrets_content.replace(
+            'api_key = "your-openai-api-key-here"',
+            'api_key = "test-openai-key"'
+        )
 
         self.config_path.write_text(config_content)
         self.secrets_path.write_text(secrets_content)
