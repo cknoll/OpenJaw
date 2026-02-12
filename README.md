@@ -2,4 +2,4 @@
 
 # Open Jaw 😃
 
-Experimental Python project inspired by OpenClaw.
+Experimental Python project inspired by OpenClaw. Some files where copied (and then modified) from that project.

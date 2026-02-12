@@ -429,8 +429,12 @@ docs/
 - Configuration loading and validation (config.toml/secrets.toml)
     - Status: done.
 - Logging setup with colored CLI output
+    - Status: done.
 - CLI interface with proper error handling
-- LLM client wrapper with error handling and rate limit exception handling
+    - Status: done for now.
+- Bootstrapping procedure
+    - Status: work in progress (just started).
+- LLM client wrapper with prompt assembly.
 - Basic tool registry and simple tools (filesystem read/write)
 - Conversation history with persistence and session management
 - Agent core logic with basic tool execution
