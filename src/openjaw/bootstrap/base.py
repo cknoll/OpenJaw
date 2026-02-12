@@ -12,12 +12,24 @@ from string import Template
 # - creating workspace directory structure
 
 
+
+class BootstrapManager:
+    def __init__(self):
+        pass
+
+# TODO-AIDER: convert the following functions to use BootstrapManager. important data should be stored as instance variables
+
 def bootstrap(non_interactive=False, config=None):
     create_context_files(non_interactive=non_interactive, config=config)
 
+def create_workspace():
+    # Create workspace directory if it doesn't exist
+    workspace_dir = Path("workspace")
+    workspace_dir.mkdir(exist_ok=True)
+
 def create_context_files(non_interactive=False, config=None):
     """Bootstrap OpenJaw by asking user questions and setting up workspace files."""
-    # Get default values from config or use hardcoded defaults
+    # TODO-AIDER: Get default values from config or raise exception if not found
     if config:
         default_ai_name = config.bootstrap.ai_name
         default_ai_vibe = config.bootstrap.ai_vibe
@@ -43,6 +55,7 @@ def create_context_files(non_interactive=False, config=None):
         user_timezone = default_user_timezone
         user_notes = default_user_notes
     else:
+        # TODO-AIDER: convert this user-interaction to a separate method of the class
         print("Welcome to OpenJaw bootstrap!")
         print("I'll ask you a few questions to set up your workspace.\n")
 
@@ -59,9 +72,6 @@ def create_context_files(non_interactive=False, config=None):
         user_timezone = input("What's your timezone? (optional): ").strip() or default_user_timezone
         user_notes = input(f"Any initial notes about yourself? [{default_user_notes}]: ").strip() or default_user_notes
 
-    # Create workspace directory if it doesn't exist
-    workspace_dir = Path("workspace")
-    workspace_dir.mkdir(exist_ok=True)
 
     # Template directory
     template_dir = Path(__file__).parent / "files"
@@ -75,6 +85,8 @@ def create_context_files(non_interactive=False, config=None):
         ai_name=ai_name,
         ai_vibe=ai_vibe
     )
+
+    # TODO-AIDER: Note that `workspace_dir` is unknown in the rest of this function. This can be solved by conversion to a class with proper instance variables
 
     identity_path = workspace_dir / "IDENTITY.md"
     with open(identity_path, "w") as f:
