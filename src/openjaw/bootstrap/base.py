@@ -52,6 +52,7 @@ class BootstrapManager:
             target_dir = Path.cwd()
         else:
             target_dir = Path(target_dir)
+        return target_dir
 
     def copy_example_config_files(self, target_dir=None):
         """Copy example config files to target directory and rename them."""
