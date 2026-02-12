@@ -14,13 +14,13 @@ class ColoredFormatter(logging.Formatter):
 
     # ANSI color codes
     COLORS = {
-        'DEBUG': '\033[36m',    # Cyan
-        'INFO': '\033[32m',     # Green
-        'WARNING': '\033[33m',  # Yellow
-        'ERROR': '\033[31m',    # Red
-        'CRITICAL': '\033[35m', # Magenta
+        "DEBUG": "\033[36m",  # Cyan
+        "INFO": "\033[32m",  # Green
+        "WARNING": "\033[33m",  # Yellow
+        "ERROR": "\033[31m",  # Red
+        "CRITICAL": "\033[35m",  # Magenta
     }
-    RESET = '\033[0m'
+    RESET = "\033[0m"
 
     def __init__(self, fmt: Optional[str] = None, use_colors: bool = True):
         """Initialize colored formatter.
@@ -64,7 +64,7 @@ def setup_logging(config: LoggingConfig) -> logging.Logger:
     log_dir.mkdir(parents=True, exist_ok=True)
 
     # Get root logger
-    logger = logging.getLogger('openjaw')
+    logger = logging.getLogger("openjaw")
     logger.setLevel(getattr(logging, config.level.upper()))
 
     # Clear any existing handlers
@@ -77,24 +77,21 @@ def setup_logging(config: LoggingConfig) -> logging.Logger:
     # Use colors if stdout is a terminal
     use_colors = sys.stdout.isatty()
     console_formatter = ColoredFormatter(
-        fmt='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-        use_colors=use_colors
+        fmt="%(asctime)s - %(name)s - %(levelname)s - %(message)s", use_colors=use_colors
     )
     console_handler.setFormatter(console_formatter)
     logger.addHandler(console_handler)
 
     # File handler with rotation
-    log_file = log_dir / 'openjaw.log'
+    log_file = log_dir / "openjaw.log"
     file_handler = logging.handlers.RotatingFileHandler(
-        log_file,
-        maxBytes=config.max_file_size,
-        backupCount=config.backup_count
+        log_file, maxBytes=config.max_file_size, backupCount=config.backup_count
     )
     file_handler.setLevel(logging.DEBUG)  # Always log everything to file
 
     file_formatter = logging.Formatter(
-        fmt='%(asctime)s - %(name)s - %(levelname)s - %(funcName)s:%(lineno)d - %(message)s',
-        datefmt='%Y-%m-%d %H:%M:%S'
+        fmt="%(asctime)s - %(name)s - %(levelname)s - %(funcName)s:%(lineno)d - %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
     )
     file_handler.setFormatter(file_formatter)
     logger.addHandler(file_handler)
@@ -105,7 +102,7 @@ def setup_logging(config: LoggingConfig) -> logging.Logger:
     return logger
 
 
-def get_logger(name: str = 'openjaw') -> logging.Logger:
+def get_logger(name: str = "openjaw") -> logging.Logger:
     """Get a logger instance.
 
     Args:

@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 @dataclass
 class ModelConfig:
     """Configuration for a specific LLM model."""
+
     name: str
     alias: str
     max_tokens: int
@@ -18,6 +19,7 @@ class ModelConfig:
 @dataclass
 class ProviderConfig:
     """Configuration for an LLM provider."""
+
     base_url: str
     models: List[ModelConfig]
     api_key: Optional[str] = None
@@ -26,6 +28,7 @@ class ProviderConfig:
 @dataclass
 class LLMConfig:
     """LLM configuration."""
+
     default_provider: str
     default_model: str
     providers: Dict[str, ProviderConfig] = field(default_factory=dict)
@@ -34,6 +37,7 @@ class LLMConfig:
 @dataclass
 class ToolsConfig:
     """Tools configuration."""
+
     enabled: List[str] = field(default_factory=list)
     shell: Dict[str, Any] = field(default_factory=dict)
     filesystem: Dict[str, Any] = field(default_factory=dict)
@@ -43,6 +47,7 @@ class ToolsConfig:
 @dataclass
 class MemoryConfig:
     """Memory configuration."""
+
     directory: str = "./workspace/memories"
     max_file_size: int = 10000
     auto_save_interval: int = 300
@@ -51,6 +56,7 @@ class MemoryConfig:
 @dataclass
 class LoggingConfig:
     """Logging configuration."""
+
     level: str = "INFO"
     directory: str = "./logs"
     max_file_size: int = 10485760
@@ -60,6 +66,7 @@ class LoggingConfig:
 @dataclass
 class BootstrapConfig:
     """Bootstrap configuration."""
+
     ai_name: str = "Aladin"
     ai_vibe: str = "Helpful and cautious"
     user_name: str = "User"
@@ -71,6 +78,7 @@ class BootstrapConfig:
 @dataclass
 class Config:
     """Main configuration class."""
+
     llm: LLMConfig
     tools: ToolsConfig = field(default_factory=ToolsConfig)
     memory: MemoryConfig = field(default_factory=MemoryConfig)
@@ -80,10 +88,13 @@ class Config:
 
 class ConfigError(Exception):
     """Configuration-related error."""
+
     pass
 
 
-def load_config(config_path: str = "config.toml", secrets_path: str = "secrets.toml", allow_fallback: bool = False) -> Config:
+def load_config(
+    config_path: str = "config.toml", secrets_path: str = "secrets.toml", allow_fallback: bool = False
+) -> Config:
     """Load configuration from TOML files.
 
     Args:
@@ -173,22 +184,18 @@ def _create_config(data: Dict[str, Any]) -> Config:
     for provider_name, provider_data in llm_data.get("providers", {}).items():
         models = []
         for model_data in provider_data.get("models", []):
-            models.append(ModelConfig(
-                name=model_data["name"],
-                alias=model_data["alias"],
-                max_tokens=model_data["max_tokens"]
-            ))
+            models.append(
+                ModelConfig(name=model_data["name"], alias=model_data["alias"], max_tokens=model_data["max_tokens"])
+            )
 
         providers[provider_name] = ProviderConfig(
-            base_url=provider_data["base_url"],
-            models=models,
-            api_key=provider_data.get("api_key")
+            base_url=provider_data["base_url"], models=models, api_key=provider_data.get("api_key")
         )
 
     llm_config = LLMConfig(
         default_provider=llm_data.get("default_provider", "anthropic"),
         default_model=llm_data.get("default_model", "claude-3-5-sonnet-20241022"),
-        providers=providers
+        providers=providers,
     )
 
     # Parse tools config
@@ -197,7 +204,7 @@ def _create_config(data: Dict[str, Any]) -> Config:
         enabled=tools_data.get("enabled", []),
         shell=tools_data.get("shell", {}),
         filesystem=tools_data.get("filesystem", {}),
-        web=tools_data.get("web", {})
+        web=tools_data.get("web", {}),
     )
 
     # Parse memory config
@@ -205,7 +212,7 @@ def _create_config(data: Dict[str, Any]) -> Config:
     memory_config = MemoryConfig(
         directory=memory_data.get("directory", "./workspace/memories"),
         max_file_size=memory_data.get("max_file_size", 10000),
-        auto_save_interval=memory_data.get("auto_save_interval", 300)
+        auto_save_interval=memory_data.get("auto_save_interval", 300),
     )
 
     # Parse logging config
@@ -214,7 +221,7 @@ def _create_config(data: Dict[str, Any]) -> Config:
         level=logging_data.get("level", "INFO"),
         directory=logging_data.get("directory", "./logs"),
         max_file_size=logging_data.get("max_file_size", 10485760),
-        backup_count=logging_data.get("backup_count", 5)
+        backup_count=logging_data.get("backup_count", 5),
     )
 
     # Parse bootstrap config
@@ -225,15 +232,11 @@ def _create_config(data: Dict[str, Any]) -> Config:
         user_name=bootstrap_data.get("user_name", "User"),
         user_pronouns=bootstrap_data.get("user_pronouns", "_(to learn)_"),
         user_timezone=bootstrap_data.get("user_timezone", "_(to learn)_"),
-        user_notes=bootstrap_data.get("user_notes", "Just met during bootstrap.")
+        user_notes=bootstrap_data.get("user_notes", "Just met during bootstrap."),
     )
 
     return Config(
-        llm=llm_config,
-        tools=tools_config,
-        memory=memory_config,
-        logging=logging_config,
-        bootstrap=bootstrap_config
+        llm=llm_config, tools=tools_config, memory=memory_config, logging=logging_config, bootstrap=bootstrap_config
     )
 
 
@@ -255,11 +258,9 @@ def validate_config(config: Config) -> None:
     model_names = [model.name for model in default_provider.models]
     model_aliases = [model.alias for model in default_provider.models]
 
-    if (config.llm.default_model not in model_names and
-        config.llm.default_model not in model_aliases):
+    if config.llm.default_model not in model_names and config.llm.default_model not in model_aliases:
         raise ConfigError(
-            f"Default model '{config.llm.default_model}' not found in provider "
-            f"'{config.llm.default_provider}'"
+            f"Default model '{config.llm.default_model}' not found in provider " f"'{config.llm.default_provider}'"
         )
 
     # Validate API keys for non-local providers

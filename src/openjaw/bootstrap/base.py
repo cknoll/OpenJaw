@@ -13,7 +13,6 @@ from string import Template
 # - creating workspace directory structure
 
 
-
 class BootstrapManager:
     def __init__(self, config=None):
         self.config = config
@@ -80,8 +79,14 @@ class BootstrapManager:
 
         # Gather information for IDENTITY.md
         print("First, let me learn about your AI assistant identity:")
-        ai_name = input(f"What would you like to name your AI assistant? [{self.default_ai_name}]: ").strip() or self.default_ai_name
-        ai_vibe = input(f"How would you describe the assistant's personality/vibe? [{self.default_ai_vibe}]: ").strip() or self.default_ai_vibe
+        ai_name = (
+            input(f"What would you like to name your AI assistant? [{self.default_ai_name}]: ").strip()
+            or self.default_ai_name
+        )
+        ai_vibe = (
+            input(f"How would you describe the assistant's personality/vibe? [{self.default_ai_vibe}]: ").strip()
+            or self.default_ai_vibe
+        )
 
         # Gather information for USER.md
         print("\nNow, let me learn about you:")
@@ -89,16 +94,18 @@ class BootstrapManager:
         user_call_name = input(f"What should the assistant call you? [{user_name}]: ").strip() or user_name
         user_pronouns = input("What are your pronouns? (optional): ").strip() or self.default_user_pronouns
         user_timezone = input("What's your timezone? (optional): ").strip() or self.default_user_timezone
-        user_notes = input(f"Any initial notes about yourself? [{self.default_user_notes}]: ").strip() or self.default_user_notes
+        user_notes = (
+            input(f"Any initial notes about yourself? [{self.default_user_notes}]: ").strip() or self.default_user_notes
+        )
 
         return {
-            'ai_name': ai_name,
-            'ai_vibe': ai_vibe,
-            'user_name': user_name,
-            'user_call_name': user_call_name,
-            'user_pronouns': user_pronouns,
-            'user_timezone': user_timezone,
-            'user_notes': user_notes
+            "ai_name": ai_name,
+            "ai_vibe": ai_vibe,
+            "user_name": user_name,
+            "user_call_name": user_call_name,
+            "user_pronouns": user_pronouns,
+            "user_timezone": user_timezone,
+            "user_notes": user_notes,
         }
 
     def create_context_files(self, non_interactive=False):
@@ -106,13 +113,13 @@ class BootstrapManager:
         if non_interactive:
             print("Running bootstrap in non-interactive mode with default values...")
             user_data = {
-                'ai_name': self.default_ai_name,
-                'ai_vibe': self.default_ai_vibe,
-                'user_name': self.default_user_name,
-                'user_call_name': self.default_user_name,
-                'user_pronouns': self.default_user_pronouns,
-                'user_timezone': self.default_user_timezone,
-                'user_notes': self.default_user_notes
+                "ai_name": self.default_ai_name,
+                "ai_vibe": self.default_ai_vibe,
+                "user_name": self.default_user_name,
+                "user_call_name": self.default_user_name,
+                "user_pronouns": self.default_user_pronouns,
+                "user_timezone": self.default_user_timezone,
+                "user_notes": self.default_user_notes,
             }
         else:
             user_data = self._gather_user_input()
@@ -122,10 +129,7 @@ class BootstrapManager:
         with open(identity_template_path, "r") as f:
             identity_template = Template(f.read())
 
-        identity_content = identity_template.substitute(
-            ai_name=user_data['ai_name'],
-            ai_vibe=user_data['ai_vibe']
-        )
+        identity_content = identity_template.substitute(ai_name=user_data["ai_name"], ai_vibe=user_data["ai_vibe"])
 
         identity_path = self.workspace_dir / "IDENTITY.md"
         with open(identity_path, "w") as f:
@@ -137,11 +141,11 @@ class BootstrapManager:
             user_template = Template(f.read())
 
         user_content = user_template.substitute(
-            user_name=user_data['user_name'],
-            user_call_name=user_data['user_call_name'],
-            user_pronouns=user_data['user_pronouns'],
-            user_timezone=user_data['user_timezone'],
-            user_notes=user_data['user_notes']
+            user_name=user_data["user_name"],
+            user_call_name=user_data["user_call_name"],
+            user_pronouns=user_data["user_pronouns"],
+            user_timezone=user_data["user_timezone"],
+            user_notes=user_data["user_notes"],
         )
 
         user_path = self.workspace_dir / "USER.md"

@@ -11,6 +11,7 @@ from . import release
 
 # useful for debugging
 from ipydex import IPS, activate_ips_on_exception
+
 activate_ips_on_exception()
 
 # flag to prevent exceptions from being caught (simplifies debugging)
@@ -20,41 +21,15 @@ DEVMODE = True
 def main():
     """Main CLI entry point."""
     parser = argparse.ArgumentParser(description="OpenJaw AI Assistant")
+    parser.add_argument("cmd", nargs="?", help="Command to run (optional, starts interactive mode if not provided)")
+    parser.add_argument("--config", default="config.toml", help="Path to configuration file (default: config.toml)")
+    parser.add_argument("--secrets", default="secrets.toml", help="Path to secrets file (default: secrets.toml)")
+    parser.add_argument("--validate-only", action="store_true", help="Only validate configuration and exit")
+    parser.add_argument("--debug", action="store_true", help="Enable debug logging")
     parser.add_argument(
-        "cmd",
-        nargs="?",
-        help="Command to run (optional, starts interactive mode if not provided)"
+        "--non-interactive", action="store_true", help="Run bootstrap in non-interactive mode using default values"
     )
-    parser.add_argument(
-        "--config",
-        default="config.toml",
-        help="Path to configuration file (default: config.toml)"
-    )
-    parser.add_argument(
-        "--secrets",
-        default="secrets.toml",
-        help="Path to secrets file (default: secrets.toml)"
-    )
-    parser.add_argument(
-        "--validate-only",
-        action="store_true",
-        help="Only validate configuration and exit"
-    )
-    parser.add_argument(
-        "--debug",
-        action="store_true",
-        help="Enable debug logging"
-    )
-    parser.add_argument(
-        "--non-interactive",
-        action="store_true",
-        help="Run bootstrap in non-interactive mode using default values"
-    )
-    parser.add_argument(
-        "--version",
-        action="store_true",
-        help="Print version and exit"
-    )
+    parser.add_argument("--version", action="store_true", help="Print version and exit")
 
     args = parser.parse_args()
 
@@ -67,7 +42,7 @@ def main():
     try:
         # Load and validate configuration
         # Use fallback to example config files when in bootstrap mode
-        allow_fallback = (args.cmd == "bootstrap")
+        allow_fallback = args.cmd == "bootstrap"
         config = load_config(args.config, args.secrets, allow_fallback=allow_fallback)
         validate_config(config)
 
@@ -81,6 +56,7 @@ def main():
         # Log debug mode activation with human-readable timestamp
         if args.debug:
             from datetime import datetime
+
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             logger.debug(f"Started in debugging mode at {timestamp}")
 
@@ -97,6 +73,7 @@ def main():
             if args.cmd == "bootstrap":
                 logger.info("Starting bootstrap procedure")
                 from .bootstrap.base import bootstrap
+
                 bootstrap(non_interactive=args.non_interactive, config=config)
             else:
                 print(f"Unknown command: {args.cmd}")

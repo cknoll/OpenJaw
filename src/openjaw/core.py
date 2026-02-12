@@ -15,23 +15,23 @@ def main():
         # Load configuration
         config = load_config()
         validate_config(config)
-        
+
         # Setup logging
         logger = setup_logging(config.logging)
         logger.info(f"OpenJaw v{__version__} starting up")
         logger.info(f"Provider: {config.llm.default_provider}")
         logger.info(f"Default model: {config.llm.default_model}")
         logger.info(f"Enabled tools: {', '.join(config.tools.enabled)}")
-        
+
         print(f"OpenJaw v{__version__} initialized successfully!")
         print(f"Provider: {config.llm.default_provider}")
         print(f"Default model: {config.llm.default_model}")
         print(f"Enabled tools: {', '.join(config.tools.enabled)}")
-        
+
         # TODO: Initialize agent and start conversation loop
         logger.info("Configuration loaded successfully!")
         print("Configuration loaded successfully!")
-        
+
     except ConfigError as e:
         if logger:
             logger.error(f"Configuration error: {e}")
