@@ -347,6 +347,7 @@ pytest -v
 (noted as unordered list to allow HD to easily change the order, but the order in which it is written matters)
 
 - Configuration loading and validation (config.toml/secrets.toml)
+    - Status: done.
 - Logging setup with colored CLI output
 - CLI interface with proper error handling
 - LLM client wrapper with error handling and rate limit exception handling
@@ -363,4 +364,4 @@ pytest -v
 
 ## Progress Notes
 
-(this section hosts notes on how the implementation progresses and what are current challenges.)
+(This section hosts notes on how the implementation progresses and what are current challenges. See also status remarks in the "Ordered Implementation Plan").
