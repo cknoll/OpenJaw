@@ -17,18 +17,18 @@ def main():
     """Main CLI entry point."""
     parser = argparse.ArgumentParser(description="OpenJaw AI Assistant")
     parser.add_argument(
-        "cmd", 
+        "cmd",
         nargs="?",
         help="Command to run (optional, starts interactive mode if not provided)"
     )
     parser.add_argument(
-        "--config", 
+        "--config",
         default="config.toml",
         help="Path to configuration file (default: config.toml)"
     )
     parser.add_argument(
         "--secrets",
-        default="secrets.toml", 
+        default="secrets.toml",
         help="Path to secrets file (default: secrets.toml)"
     )
     parser.add_argument(
@@ -41,36 +41,36 @@ def main():
         action="store_true",
         help="Enable debug logging"
     )
-    
+
     args = parser.parse_args()
-    
+
     logger = None
     try:
         # Load and validate configuration
         config = load_config(args.config, args.secrets)
         validate_config(config)
-        
+
         # Override log level if debug flag is set
         if args.debug:
             config.logging.level = "DEBUG"
-        
+
         # Setup logging
         logger = setup_logging(config.logging)
-        
+
         # Log debug mode activation with human-readable timestamp
         if args.debug:
             from datetime import datetime
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             logger.debug(f"Started in debugging mode at {timestamp}")
-        
+
         logger.info("OpenJaw CLI starting")
         logger.debug(f"Arguments: {vars(args)}")
-        
+
         if args.validate_only:
             logger.info("Configuration validation requested")
             print("Configuration is valid!")
             return
-        
+
         if args.cmd:
             logger.info(f"Running command: {args.cmd}")
             print(f"Command: {args.cmd}")
@@ -83,12 +83,12 @@ def main():
             print(f"Model: {config.llm.default_model}")
             print("Type 'exit' to quit, 'help' for commands")
             print("-" * 50)
-            
+
             # TODO: Start conversation loop
             while True:
                 try:
                     user_input = input("> ").strip()
-                    
+
                     if user_input.lower() in ["exit", "quit", "q"]:
                         logger.info("User requested exit")
                         print("Goodbye!")
@@ -107,7 +107,7 @@ def main():
                         # TODO: Send to agent for processing
                         print(f"You said: {user_input}")
                         print("(Agent processing not implemented yet)")
-                    
+
                 except KeyboardInterrupt:
                     logger.info("Interrupted by user (Ctrl+C)")
                     print("\nGoodbye!")
@@ -116,7 +116,7 @@ def main():
                     logger.info("EOF received")
                     print("\nGoodbye!")
                     break
-                
+
     except ConfigError as e:
         if logger:
             logger.error(f"Configuration error: {e}")
