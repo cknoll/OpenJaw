@@ -5,6 +5,7 @@ import argparse
 from pathlib import Path
 
 from .config import load_config, validate_config, ConfigError
+from .logging import setup_logging, get_logger
 from . import core
 
 # useful for debugging
@@ -35,23 +36,41 @@ def main():
         action="store_true",
         help="Only validate configuration and exit"
     )
+    parser.add_argument(
+        "--debug",
+        action="store_true",
+        help="Enable debug logging"
+    )
     
     args = parser.parse_args()
     
+    logger = None
     try:
         # Load and validate configuration
         config = load_config(args.config, args.secrets)
         validate_config(config)
         
+        # Override log level if debug flag is set
+        if args.debug:
+            config.logging.level = "DEBUG"
+        
+        # Setup logging
+        logger = setup_logging(config.logging)
+        logger.info("OpenJaw CLI starting")
+        logger.debug(f"Arguments: {vars(args)}")
+        
         if args.validate_only:
+            logger.info("Configuration validation requested")
             print("Configuration is valid!")
             return
         
         if args.cmd:
+            logger.info(f"Running command: {args.cmd}")
             print(f"Command: {args.cmd}")
             core.main()
         else:
             # Interactive mode
+            logger.info("Starting interactive mode")
             print("OpenJaw AI Assistant")
             print(f"Provider: {config.llm.default_provider}")
             print(f"Model: {config.llm.default_model}")
@@ -64,30 +83,43 @@ def main():
                     user_input = input("> ").strip()
                     
                     if user_input.lower() in ["exit", "quit", "q"]:
+                        logger.info("User requested exit")
                         print("Goodbye!")
                         break
                     elif user_input.lower() == "help":
+                        logger.debug("User requested help")
                         print("Available commands:")
                         print("  exit, quit, q - Exit the program")
                         print("  help - Show this help message")
                         print("  clear - Clear conversation history")
                     elif user_input.lower() == "clear":
+                        logger.info("User cleared conversation history")
                         print("Conversation history cleared.")
                     elif user_input:
+                        logger.debug(f"User input: {user_input}")
                         # TODO: Send to agent for processing
                         print(f"You said: {user_input}")
                         print("(Agent processing not implemented yet)")
                     
                 except KeyboardInterrupt:
+                    logger.info("Interrupted by user (Ctrl+C)")
                     print("\nGoodbye!")
                     break
                 except EOFError:
+                    logger.info("EOF received")
                     print("\nGoodbye!")
                     break
                 
     except ConfigError as e:
+        if logger:
+            logger.error(f"Configuration error: {e}")
         print(f"Configuration error: {e}", file=sys.stderr)
         sys.exit(1)
     except Exception as e:
+        if logger:
+            logger.exception(f"Unexpected error: {e}")
         print(f"Unexpected error: {e}", file=sys.stderr)
         sys.exit(1)
+    finally:
+        if logger:
+            logger.info("OpenJaw CLI shutting down")
