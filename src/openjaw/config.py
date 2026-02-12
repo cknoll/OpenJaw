@@ -100,11 +100,13 @@ def load_config(config_path: str = "config.toml", secrets_path: str = "secrets.t
     config_file = Path(config_path)
     secrets_file = Path(secrets_path)
 
+    fallback_base_dir = Path(__file__).parent.parent.parent
+
     # Load main config
     if not config_file.exists():
         if allow_fallback:
             # Fall back to example config file
-            config_file = Path(config_path.replace(".toml", "-example.toml"))
+            config_file = fallback_base_dir / "config-example.toml"
             if not config_file.exists():
                 raise ConfigError(f"Neither configuration file nor example file found: {config_path}")
         else:
@@ -130,7 +132,7 @@ def load_config(config_path: str = "config.toml", secrets_path: str = "secrets.t
             raise ConfigError(f"Failed to load secrets file {secrets_path}: {e}")
     elif allow_fallback:
         # Fall back to example secrets file
-        secrets_fallback = Path(secrets_path.replace(".toml", "-example.toml"))
+        secrets_fallback = config_file = fallback_base_dir / "secrets-example.toml"
         if secrets_fallback.exists():
             try:
                 with open(secrets_fallback, "rb") as f:
