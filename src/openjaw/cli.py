@@ -73,8 +73,13 @@ def main():
 
         if args.cmd:
             logger.info(f"Running command: {args.cmd}")
-            print(f"Command: {args.cmd}")
-            core.main()
+            if args.cmd == "bootstrap":
+                logger.info("Starting bootstrap procedure")
+                print("Bootstrap procedure not implemented yet")
+                # TODO: Import and call bootstrap functionality
+            else:
+                print(f"Unknown command: {args.cmd}")
+                core.main()
         else:
             # Interactive mode
             logger.info("Starting interactive mode")
