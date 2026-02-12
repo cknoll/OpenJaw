@@ -12,34 +12,56 @@ from string import Template
 # - creating workspace directory structure
 
 
-# TODO-AIDER: Add cli-option to make bootstrap non-interactive (just use default values)
-# Also: read all default values from config.toml and adapt config-example.toml accordingly.
+def bootstrap(non_interactive=False, config=None):
+    create_context_files(non_interactive=non_interactive, config=config)
 
-
-def bootstrap():
-    create_context_files()
-
-def create_context_files():
+def create_context_files(non_interactive=False, config=None):
     """Bootstrap OpenJaw by asking user questions and setting up workspace files."""
-    print("Welcome to OpenJaw bootstrap!")
-    print("I'll ask you a few questions to set up your workspace.\n")
+    # Get default values from config or use hardcoded defaults
+    if config:
+        default_ai_name = config.bootstrap.ai_name
+        default_ai_vibe = config.bootstrap.ai_vibe
+        default_user_name = config.bootstrap.user_name
+        default_user_pronouns = config.bootstrap.user_pronouns
+        default_user_timezone = config.bootstrap.user_timezone
+        default_user_notes = config.bootstrap.user_notes
+    else:
+        default_ai_name = "Aladin"
+        default_ai_vibe = "Helpful and cautious"
+        default_user_name = "User"
+        default_user_pronouns = "_(to learn)_"
+        default_user_timezone = "_(to learn)_"
+        default_user_notes = "Just met during bootstrap."
+
+    if non_interactive:
+        print("Running bootstrap in non-interactive mode with default values...")
+        ai_name = default_ai_name
+        ai_vibe = default_ai_vibe
+        user_name = default_user_name
+        user_call_name = default_user_name
+        user_pronouns = default_user_pronouns
+        user_timezone = default_user_timezone
+        user_notes = default_user_notes
+    else:
+        print("Welcome to OpenJaw bootstrap!")
+        print("I'll ask you a few questions to set up your workspace.\n")
+
+        # Gather information for IDENTITY.md
+        print("First, let me learn about your AI assistant identity:")
+        ai_name = input(f"What would you like to name your AI assistant? [{default_ai_name}]: ").strip() or default_ai_name
+        ai_vibe = input(f"How would you describe the assistant's personality/vibe? [{default_ai_vibe}]: ").strip() or default_ai_vibe
+
+        # Gather information for USER.md
+        print("\nNow, let me learn about you:")
+        user_name = input(f"What's your name? [{default_user_name}]: ").strip() or default_user_name
+        user_call_name = input(f"What should the assistant call you? [{user_name}]: ").strip() or user_name
+        user_pronouns = input("What are your pronouns? (optional): ").strip() or default_user_pronouns
+        user_timezone = input("What's your timezone? (optional): ").strip() or default_user_timezone
+        user_notes = input(f"Any initial notes about yourself? [{default_user_notes}]: ").strip() or default_user_notes
 
     # Create workspace directory if it doesn't exist
     workspace_dir = Path("workspace")
     workspace_dir.mkdir(exist_ok=True)
-
-    # Gather information for IDENTITY.md
-    print("First, let me learn about your AI assistant identity:")
-    ai_name = input("What would you like to name your AI assistant? [Aladin]: ").strip() or "Aladin"
-    ai_vibe = input("How would you describe the assistant's personality/vibe? [Helpful and cautious]: ").strip() or "Helpful and cautious"
-
-    # Gather information for USER.md
-    print("\nNow, let me learn about you:")
-    user_name = input("What's your name? [User]: ").strip() or "User"
-    user_call_name = input(f"What should the assistant call you? [{user_name}]: ").strip() or user_name
-    user_pronouns = input("What are your pronouns? (optional): ").strip() or "_(to learn)_"
-    user_timezone = input("What's your timezone? (optional): ").strip() or "_(to learn)_"
-    user_notes = input("Any initial notes about yourself? [Just met during bootstrap.]: ").strip() or "Just met during bootstrap."
 
     # Template directory
     template_dir = Path(__file__).parent / "files"

@@ -41,6 +41,11 @@ def main():
         action="store_true",
         help="Enable debug logging"
     )
+    parser.add_argument(
+        "--non-interactive",
+        action="store_true",
+        help="Run bootstrap in non-interactive mode using default values"
+    )
 
     args = parser.parse_args()
 
@@ -76,7 +81,7 @@ def main():
             if args.cmd == "bootstrap":
                 logger.info("Starting bootstrap procedure")
                 from .bootstrap.base import bootstrap
-                bootstrap()
+                bootstrap(non_interactive=args.non_interactive, config=config)
             else:
                 print(f"Unknown command: {args.cmd}")
                 core.main()
