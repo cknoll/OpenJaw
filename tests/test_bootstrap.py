@@ -18,11 +18,9 @@ class TestBootstrap(unittest.TestCase):
             original_cwd = os.getcwd()
             os.chdir(temp_dir)
 
-            try:
-                # Copy example config files to temp directory using BootstrapManager
-                manager = BootstrapManager()
-                manager.copy_example_config_files(temp_dir)
+            # TODO: remove this try-finally block and handle it with setUp and TearDown if possible.
 
+            try:
                 # Run the bootstrap command
                 result = subprocess.run(
                     ["openjaw", "bootstrap", "--non-interactive"],

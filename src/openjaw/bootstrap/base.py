@@ -17,9 +17,9 @@ from string import Template
 class BootstrapManager:
     def __init__(self, config=None):
         self.config = config
-        self.workspace_dir = Path("workspace")
+        self.workspace_dir = None
         self.template_dir = Path(__file__).parent / "files"
-        
+
         # Set default values from config or use fallbacks
         if config:
             self.default_ai_name = config.bootstrap.ai_name
@@ -36,31 +36,36 @@ class BootstrapManager:
             self.default_user_timezone = "_(to learn)_"
             self.default_user_notes = "Just met during bootstrap."
 
-    def bootstrap(self, non_interactive=False):
+    def bootstrap(self, non_interactive=False, target_dir=None):
         """Main bootstrap entry point."""
-        self.create_workspace()
+        self.create_workspace(target_dir)
+        self.copy_example_config_files(target_dir)
         self.create_context_files(non_interactive=non_interactive)
 
-    def create_workspace(self):
+    def create_workspace(self, target_dir=None):
+        self.workspace_dir = self._get_target_dir_as_path(target_dir) / "workspace"
         """Create workspace directory if it doesn't exist."""
         self.workspace_dir.mkdir(exist_ok=True)
 
-    def copy_example_config_files(self, target_dir=None):
-        """Copy example config files to target directory and rename them."""
+    def _get_target_dir_as_path(self, target_dir=None):
         if target_dir is None:
             target_dir = Path.cwd()
         else:
             target_dir = Path(target_dir)
-        
+
+    def copy_example_config_files(self, target_dir=None):
+        """Copy example config files to target directory and rename them."""
+        target_dir = self._get_target_dir_as_path(target_dir)
+
         # Get the project root directory (go up from src/openjaw/bootstrap/)
         project_root = Path(__file__).parent.parent.parent.parent
-        
+
         # Copy config-example.toml to config.toml
         config_example = project_root / "config-example.toml"
         config_target = target_dir / "config.toml"
         if config_example.exists():
             shutil.copy2(config_example, config_target)
-        
+
         # Copy secrets-example.toml to secrets.toml
         secrets_example = project_root / "secrets-example.toml"
         secrets_target = target_dir / "secrets.toml"
