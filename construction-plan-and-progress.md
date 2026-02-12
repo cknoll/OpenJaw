@@ -92,15 +92,17 @@ openjaw/
 │   ├── README.md
 │   ├── config-example.toml
 │   ├── secrets-example.toml
+│   ├── tests/                      # see below
+│   └── docs/                       # see below
 ├── workspace/             # files which are created/modified by the agent
 │   ├── memories/          # Directory for .md mid term memory files
-│   │   ├── 2026-02-11.md  # file for a specific day
-│   │── AGENTS.md
+│   │   └── 2026-02-11.md  # file for a specific day
+│   ├── AGENTS.md
 │   ├── HEARTBEAT.md
 │   ├── IDENTITY.md
 │   ├── MEMORY.md          # long term memory file
 │   ├── SOUL.md
-│   ├── USER.md
+│   └── USER.md
 ├── cron/                  # specifications of jobs that should run at specific points in time
 ├── logs/                  # log files
 ├── config.toml            # Configuration (settings)
@@ -342,6 +344,84 @@ pytest -v
 - **Fast Execution**: All tests should complete quickly (no real API calls)
 - **Deterministic**: Tests produce consistent results across runs
 
+## Documentation Strategy
+
+OpenJaw follows a minimalist documentation approach using only Markdown files. The documentation should be comprehensive enough for developers and AI agents to understand, bootstrap, use, debug, and improve the system.
+
+### Documentation Structure
+
+```
+docs/
+├── README.md              # Main project overview (symlink to root README.md)
+├── GETTING_STARTED.md     # Quick start guide and installation
+├── CONFIGURATION.md       # Configuration file documentation
+├── TOOLS.md               # Available tools and how to add new ones
+├── ARCHITECTURE.md        # System architecture and design decisions
+├── TROUBLESHOOTING.md     # Common issues and debugging guide
+└── DEVELOPMENT.md         # Development setup and contribution guide
+```
+
+### Documentation Principles
+
+- **Self-Contained**: Each document should be readable independently (but redundancy should be avoided)
+- **Example-Driven**: Include practical examples for all concepts
+- **AI-Friendly**: Use clear structure and consistent formatting for AI parsing
+- **Version-Controlled**: All docs in git, updated with code changes
+- **Minimal Maintenance**: Avoid duplicating information from code comments
+
+### Content Guidelines
+
+#### GETTING_STARTED.md
+- Installation instructions (`pip install -e .`)
+- Basic configuration setup (copying example files)
+- First run walkthrough
+- Common initial commands
+
+#### CONFIGURATION.md
+- Complete config.toml and secrets.toml reference
+- Provider-specific setup (OpenAI, Anthropic, Ollama)
+- Environment variable overrides
+- Configuration validation
+
+#### TOOLS.md
+- Built-in tool reference with examples
+- Tool development guide
+- Security considerations for tools
+- Tool troubleshooting
+
+#### ARCHITECTURE.md
+- High-level system overview
+- Component interaction diagrams (ASCII art)
+- Data flow explanations
+- Design decision rationale
+
+#### TROUBLESHOOTING.md
+- Common error messages and solutions
+- Debug mode activation
+- Log file locations and interpretation
+- Performance issues
+
+#### DEVELOPMENT.md
+- Development environment setup
+- Testing strategy and commands
+- Code style guidelines (black formatting)
+- Contribution workflow
+
+### Maintenance Strategy
+
+- **Code-First**: Documentation follows code changes, not leads them
+- **Issue-Driven**: Add documentation when users encounter problems
+- **Regular Review**: Check docs during major version updates
+- **Community Input**: Accept documentation improvements via issues/PRs
+
+### Format Standards
+
+- Use standard Markdown syntax (compatible with GitHub)
+- Include code blocks with language specification
+- Use consistent heading hierarchy
+- Add table of contents for longer documents
+- Include cross-references between related documents
+
 ## Ordered Implementation Plan
 
 (noted as unordered list to allow HD to easily change the order, but the order in which it is written matters)
@@ -365,6 +445,3 @@ pytest -v
 ## Progress Notes
 
 (This section hosts notes on how the implementation progresses and what are current challenges. See also status remarks in the "Ordered Implementation Plan").
-
-
-!! TODO-AIDER: add a documentation strategy. the docs should be kept rudimentary (only md files for now). The goal is that developer or an ai agent can read and understand them and know how to bootstrap, use, debug and maybe improve openjaw.
