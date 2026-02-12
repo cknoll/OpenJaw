@@ -21,6 +21,7 @@ from ..logging import get_logger
 @dataclass
 class ToolCall:
     """Represents a tool call from the LLM."""
+
     id: str
     name: str
     arguments: Dict[str, Any]
@@ -29,6 +30,7 @@ class ToolCall:
 @dataclass
 class LLMResponse:
     """Represents a response from the LLM."""
+
     content: str
     tool_calls: List[ToolCall]
     model: str
@@ -37,6 +39,7 @@ class LLMResponse:
 
 class LLMClientError(Exception):
     """LLM client related errors."""
+
     pass
 
 
@@ -59,7 +62,9 @@ class LLMClient:
         self.default_model = get_model_by_name_or_alias(self.default_provider, self.default_model_name)
 
         if not self.default_model:
-            raise LLMClientError(f"Default model '{self.default_model_name}' not found in provider '{self.default_provider_name}'")
+            raise LLMClientError(
+                f"Default model '{self.default_model_name}' not found in provider '{self.default_provider_name}'"
+            )
 
     async def __aenter__(self):
         """Async context manager entry."""
@@ -76,7 +81,7 @@ class LLMClient:
         messages: List[Dict[str, str]],
         tools: Optional[List[Dict[str, Any]]] = None,
         provider_name: Optional[str] = None,
-        model_name: Optional[str] = None
+        model_name: Optional[str] = None,
     ) -> LLMResponse:
         """Send a chat completion request to the LLM.
 
@@ -122,30 +127,18 @@ class LLMClient:
         messages: List[Dict[str, str]],
         tools: Optional[List[Dict[str, Any]]],
         provider: ProviderConfig,
-        model: ModelConfig
+        model: ModelConfig,
     ) -> LLMResponse:
         """Handle Anthropic API requests."""
-        headers = {
-            "Content-Type": "application/json",
-            "x-api-key": provider.api_key,
-            "anthropic-version": "2023-06-01"
-        }
+        headers = {"Content-Type": "application/json", "x-api-key": provider.api_key, "anthropic-version": "2023-06-01"}
 
-        payload = {
-            "model": model.name,
-            "max_tokens": model.max_tokens,
-            "messages": messages
-        }
+        payload = {"model": model.name, "max_tokens": model.max_tokens, "messages": messages}
 
         if tools:
             payload["tools"] = tools
 
         try:
-            async with self.session.post(
-                f"{provider.base_url}/v1/messages",
-                headers=headers,
-                json=payload
-            ) as response:
+            async with self.session.post(f"{provider.base_url}/v1/messages", headers=headers, json=payload) as response:
                 if response.status != 200:
                     error_text = await response.text()
                     raise LLMClientError(f"Anthropic API error {response.status}: {error_text}")
@@ -161,28 +154,19 @@ class LLMClient:
         messages: List[Dict[str, str]],
         tools: Optional[List[Dict[str, Any]]],
         provider: ProviderConfig,
-        model: ModelConfig
+        model: ModelConfig,
     ) -> LLMResponse:
         """Handle OpenAI API requests."""
-        headers = {
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {provider.api_key}"
-        }
+        headers = {"Content-Type": "application/json", "Authorization": f"Bearer {provider.api_key}"}
 
-        payload = {
-            "model": model.name,
-            "messages": messages,
-            "max_tokens": model.max_tokens
-        }
+        payload = {"model": model.name, "messages": messages, "max_tokens": model.max_tokens}
 
         if tools:
             payload["tools"] = [{"type": "function", "function": tool} for tool in tools]
 
         try:
             async with self.session.post(
-                f"{provider.base_url}/v1/chat/completions",
-                headers=headers,
-                json=payload
+                f"{provider.base_url}/v1/chat/completions", headers=headers, json=payload
             ) as response:
                 if response.status != 200:
                     error_text = await response.text()
@@ -199,29 +183,19 @@ class LLMClient:
         messages: List[Dict[str, str]],
         tools: Optional[List[Dict[str, Any]]],
         provider: ProviderConfig,
-        model: ModelConfig
+        model: ModelConfig,
     ) -> LLMResponse:
         """Handle Ollama API requests."""
-        headers = {
-            "Content-Type": "application/json"
-        }
+        headers = {"Content-Type": "application/json"}
 
-        payload = {
-            "model": model.name,
-            "messages": messages,
-            "stream": False
-        }
+        payload = {"model": model.name, "messages": messages, "stream": False}
 
         # Note: Ollama tool support may vary by model
         if tools:
             payload["tools"] = tools
 
         try:
-            async with self.session.post(
-                f"{provider.base_url}/api/chat",
-                headers=headers,
-                json=payload
-            ) as response:
+            async with self.session.post(f"{provider.base_url}/api/chat", headers=headers, json=payload) as response:
                 if response.status != 200:
                     error_text = await response.text()
                     raise LLMClientError(f"Ollama API error {response.status}: {error_text}")
@@ -241,18 +215,15 @@ class LLMClient:
             if content_block.get("type") == "text":
                 content += content_block.get("text", "")
             elif content_block.get("type") == "tool_use":
-                tool_calls.append(ToolCall(
-                    id=content_block.get("id", ""),
-                    name=content_block.get("name", ""),
-                    arguments=content_block.get("input", {})
-                ))
+                tool_calls.append(
+                    ToolCall(
+                        id=content_block.get("id", ""),
+                        name=content_block.get("name", ""),
+                        arguments=content_block.get("input", {}),
+                    )
+                )
 
-        return LLMResponse(
-            content=content,
-            tool_calls=tool_calls,
-            model=model_name,
-            usage=data.get("usage")
-        )
+        return LLMResponse(content=content, tool_calls=tool_calls, model=model_name, usage=data.get("usage"))
 
     def _parse_openai_response(self, data: Dict[str, Any], model_name: str) -> LLMResponse:
         """Parse OpenAI API response."""
@@ -262,18 +233,15 @@ class LLMClient:
 
         if message.get("tool_calls"):
             for tool_call in message["tool_calls"]:
-                tool_calls.append(ToolCall(
-                    id=tool_call["id"],
-                    name=tool_call["function"]["name"],
-                    arguments=json.loads(tool_call["function"]["arguments"])
-                ))
+                tool_calls.append(
+                    ToolCall(
+                        id=tool_call["id"],
+                        name=tool_call["function"]["name"],
+                        arguments=json.loads(tool_call["function"]["arguments"]),
+                    )
+                )
 
-        return LLMResponse(
-            content=content,
-            tool_calls=tool_calls,
-            model=model_name,
-            usage=data.get("usage")
-        )
+        return LLMResponse(content=content, tool_calls=tool_calls, model=model_name, usage=data.get("usage"))
 
     def _parse_ollama_response(self, data: Dict[str, Any], model_name: str) -> LLMResponse:
         """Parse Ollama API response."""
@@ -284,15 +252,12 @@ class LLMClient:
         # Ollama tool call parsing may need adjustment based on actual response format
         if message.get("tool_calls"):
             for tool_call in message["tool_calls"]:
-                tool_calls.append(ToolCall(
-                    id=tool_call.get("id", ""),
-                    name=tool_call.get("function", {}).get("name", ""),
-                    arguments=tool_call.get("function", {}).get("arguments", {})
-                ))
+                tool_calls.append(
+                    ToolCall(
+                        id=tool_call.get("id", ""),
+                        name=tool_call.get("function", {}).get("name", ""),
+                        arguments=tool_call.get("function", {}).get("arguments", {}),
+                    )
+                )
 
-        return LLMResponse(
-            content=content,
-            tool_calls=tool_calls,
-            model=model_name,
-            usage=data.get("usage")
-        )
+        return LLMResponse(content=content, tool_calls=tool_calls, model=model_name, usage=data.get("usage"))

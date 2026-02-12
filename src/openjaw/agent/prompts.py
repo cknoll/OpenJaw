@@ -22,9 +22,7 @@ class PromptBuilder:
         self.logger = get_logger()
 
     def build_system_prompt(
-        self,
-        tools: Optional[List[Dict[str, Any]]] = None,
-        include_context_files: bool = True
+        self, tools: Optional[List[Dict[str, Any]]] = None, include_context_files: bool = True
     ) -> str:
         """Build a complete system prompt.
 
@@ -76,13 +74,7 @@ Be helpful, accurate, and safe in your responses."""
 
     def _load_context_files(self) -> str:
         """Load context files from workspace directory."""
-        context_files = [
-            "IDENTITY.md",
-            "SOUL.md",
-            "USER.md",
-            "MEMORY.md",
-            "HEARTBEAT.md"
-        ]
+        context_files = ["IDENTITY.md", "SOUL.md", "USER.md", "MEMORY.md", "HEARTBEAT.md"]
 
         context_parts = []
 
@@ -90,7 +82,7 @@ Be helpful, accurate, and safe in your responses."""
             file_path = self.workspace_dir / filename
             if file_path.exists():
                 try:
-                    content = file_path.read_text(encoding='utf-8').strip()
+                    content = file_path.read_text(encoding="utf-8").strip()
                     if content:
                         context_parts.append(f"### {filename}")
                         context_parts.append(content)
@@ -112,14 +104,14 @@ Be helpful, accurate, and safe in your responses."""
             description = tool.get("description", "No description")
             tools_section.append(f"- **{name}**: {description}")
 
-        tools_section.append("\nUse tools by calling them with the appropriate parameters. Always validate the results.")
+        tools_section.append(
+            "\nUse tools by calling them with the appropriate parameters. Always validate the results."
+        )
 
         return "\n".join(tools_section)
 
     def format_conversation_history(
-        self,
-        messages: List[Dict[str, str]],
-        max_messages: Optional[int] = None
+        self, messages: List[Dict[str, str]], max_messages: Optional[int] = None
     ) -> List[Dict[str, str]]:
         """Format conversation history for LLM input.
 
@@ -136,7 +128,7 @@ Be helpful, accurate, and safe in your responses."""
             other_messages = [msg for msg in messages if msg.get("role") != "system"]
 
             if system_messages:
-                recent_messages = other_messages[-(max_messages - len(system_messages)):]
+                recent_messages = other_messages[-(max_messages - len(system_messages)) :]
                 return system_messages + recent_messages
             else:
                 return other_messages[-max_messages:]
@@ -157,7 +149,4 @@ Be helpful, accurate, and safe in your responses."""
         status = "✓" if success else "✗"
         content = f"Tool: {tool_name} {status}\n\nResult:\n{result}"
 
-        return {
-            "role": "user",
-            "content": content
-        }
+        return {"role": "user", "content": content}
