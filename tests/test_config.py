@@ -10,6 +10,9 @@ from openjaw.config import (
 )
 
 
+# TODO-AIDER: honor the DRY-principle: Don't repeat yourself. load config content from example config files.
+# the directory which contains them is two directories up from openjaw.core module
+
 class TestConfig(unittest.TestCase):
     """Test configuration loading and validation."""
 
