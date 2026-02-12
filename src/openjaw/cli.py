@@ -9,8 +9,11 @@ from .logging import setup_logging, get_logger
 from . import core
 
 # useful for debugging
-# from ipydex import IPS, activate_ips_on_exception
-# activate_ips_on_exception()
+from ipydex import IPS, activate_ips_on_exception
+activate_ips_on_exception()
+
+# flag to prevent exceptions from being caught (simplifies debugging)
+DEVMODE = True
 
 
 def main():
@@ -97,7 +100,7 @@ def main():
             print("Type 'exit' to quit, 'help' for commands")
             print("-" * 50)
 
-            # TODO: Start conversation loop
+            # TODO: move conversation loop to core.py
             while True:
                 try:
                     user_input = input("> ").strip()
@@ -134,11 +137,15 @@ def main():
         if logger:
             logger.error(f"Configuration error: {e}")
         print(f"Configuration error: {e}", file=sys.stderr)
+        if DEVMODE:
+            raise
         sys.exit(1)
     except Exception as e:
         if logger:
             logger.exception(f"Unexpected error: {e}")
         print(f"Unexpected error: {e}", file=sys.stderr)
+        if DEVMODE:
+            raise
         sys.exit(1)
     finally:
         if logger:
