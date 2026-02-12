@@ -435,7 +435,7 @@ docs/
 - Bootstrapping procedure
     - Status: done for now.
 - LLM client wrapper with prompt assembly.
-    - Status: start working on it.
+    - Status: currently working on it.
 - Basic tool registry and simple tools (filesystem read/write)
 - Conversation history with persistence and session management
 - Agent core logic with basic tool execution
