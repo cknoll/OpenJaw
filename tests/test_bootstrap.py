@@ -4,11 +4,27 @@ import unittest
 import subprocess
 import tempfile
 import os
+import shutil
 from pathlib import Path
 
 
 class TestBootstrap(unittest.TestCase):
     """Test bootstrap functionality."""
+
+    def _copy_example_config_files(self, target_dir):
+        """Copy example config files to target directory and rename them."""
+        # Get the project root directory (assuming we're in tests/ subdirectory)
+        project_root = Path(__file__).parent.parent
+        
+        # Copy config-example.toml to config.toml
+        config_example = project_root / "config-example.toml"
+        config_target = Path(target_dir) / "config.toml"
+        shutil.copy2(config_example, config_target)
+        
+        # Copy secrets-example.toml to secrets.toml
+        secrets_example = project_root / "secrets-example.toml"
+        secrets_target = Path(target_dir) / "secrets.toml"
+        shutil.copy2(secrets_example, secrets_target)
 
     def test_bootstrap_non_interactive_system_call(self):
         """Test that 'openjaw bootstrap --non-interactive' creates expected files."""
@@ -17,53 +33,9 @@ class TestBootstrap(unittest.TestCase):
             original_cwd = os.getcwd()
             os.chdir(temp_dir)
 
-            # TODO-AIDER: I do not like this approach of specifying config data here as hardcoded string. Instead it should be taken from the example config files.
-            # to achieve this: the first step of the bootstrapping process should be to copy the example config files to the workspace where the bootstrap command is run
-            # (in case of this test the temp_dir)
-
             try:
-                # Create minimal config files needed for the command to work
-                config_content = """
-[llm]
-default_provider = "openai"
-default_model = "gpt-3.5-turbo"
-
-[llm.providers.openai]
-api_base = "https://api.openai.com/v1"
-
-[[llm.providers.openai.models]]
-name = "gpt-3.5-turbo"
-aliases = ["gpt35"]
-
-[tools]
-enabled = ["filesystem", "shell", "web", "memory"]
-
-[memory]
-max_conversation_length = 50
-
-[logging]
-level = "INFO"
-use_colors = true
-
-[bootstrap]
-ai_name = "TestAI"
-ai_vibe = "Test personality"
-user_name = "TestUser"
-user_pronouns = "they/them"
-user_timezone = "UTC"
-user_notes = "Test notes"
-"""
-
-                secrets_content = """
-[llm.providers.openai]
-api_key = "test-key"
-"""
-
-                with open("config.toml", "w") as f:
-                    f.write(config_content)
-
-                with open("secrets.toml", "w") as f:
-                    f.write(secrets_content)
+                # Copy example config files to temp directory
+                self._copy_example_config_files(temp_dir)
 
                 # Run the bootstrap command
                 result = subprocess.run(
