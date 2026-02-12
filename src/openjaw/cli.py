@@ -81,7 +81,7 @@ def main():
         else:
             # Interactive mode
             logger.info("Starting interactive mode")
-            core.interactive_loop(config)
+            asyncio.run(core.interactive_loop(config))
 
     except ConfigError as e:
         if logger:
