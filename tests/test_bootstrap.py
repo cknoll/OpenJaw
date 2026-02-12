@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 from openjaw.bootstrap.base import BootstrapManager
 
+from ipydex import IPS
+
 
 class TestBootstrap(unittest.TestCase):
     """Test bootstrap functionality."""

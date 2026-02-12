@@ -85,30 +85,35 @@ class ConfigError(Exception):
 
 def load_config(config_path: str = "config.toml", secrets_path: str = "secrets.toml") -> Config:
     """Load configuration from TOML files.
-    
+
     Args:
         config_path: Path to the main configuration file
         secrets_path: Path to the secrets configuration file
-        
+
     Returns:
         Config: Loaded and validated configuration
-        
+
     Raises:
         ConfigError: If configuration is invalid or files cannot be loaded
     """
     config_file = Path(config_path)
     secrets_file = Path(secrets_path)
-    
+
     # Load main config
     if not config_file.exists():
+
+        # for manual debugging
+        # from ipydex import IPS
+        # IPS()
+
         raise ConfigError(f"Configuration file not found: {config_path}")
-    
+
     try:
         with open(config_file, "rb") as f:
             config_data = tomllib.load(f)
     except Exception as e:
         raise ConfigError(f"Failed to load configuration file {config_path}: {e}")
-    
+
     # Load secrets if available
     secrets_data = {}
     if secrets_file.exists():
@@ -117,10 +122,10 @@ def load_config(config_path: str = "config.toml", secrets_path: str = "secrets.t
                 secrets_data = tomllib.load(f)
         except Exception as e:
             raise ConfigError(f"Failed to load secrets file {secrets_path}: {e}")
-    
+
     # Merge secrets into config
     _merge_secrets(config_data, secrets_data)
-    
+
     # Validate and create config objects
     try:
         return _create_config(config_data)
@@ -135,7 +140,7 @@ def _merge_secrets(config_data: Dict[str, Any], secrets_data: Dict[str, Any]) ->
             config_data["llm"] = {}
         if "providers" not in config_data["llm"]:
             config_data["llm"]["providers"] = {}
-        
+
         for provider_name, provider_secrets in secrets_data["llm"]["providers"].items():
             if provider_name in config_data["llm"]["providers"]:
                 config_data["llm"]["providers"][provider_name].update(provider_secrets)
@@ -145,7 +150,7 @@ def _create_config(data: Dict[str, Any]) -> Config:
     """Create Config object from loaded data."""
     # Parse LLM config
     llm_data = data.get("llm", {})
-    
+
     # Parse providers
     providers = {}
     for provider_name, provider_data in llm_data.get("providers", {}).items():
@@ -156,19 +161,19 @@ def _create_config(data: Dict[str, Any]) -> Config:
                 alias=model_data["alias"],
                 max_tokens=model_data["max_tokens"]
             ))
-        
+
         providers[provider_name] = ProviderConfig(
             base_url=provider_data["base_url"],
             models=models,
             api_key=provider_data.get("api_key")
         )
-    
+
     llm_config = LLMConfig(
         default_provider=llm_data.get("default_provider", "anthropic"),
         default_model=llm_data.get("default_model", "claude-3-5-sonnet-20241022"),
         providers=providers
     )
-    
+
     # Parse tools config
     tools_data = data.get("tools", {})
     tools_config = ToolsConfig(
@@ -177,7 +182,7 @@ def _create_config(data: Dict[str, Any]) -> Config:
         filesystem=tools_data.get("filesystem", {}),
         web=tools_data.get("web", {})
     )
-    
+
     # Parse memory config
     memory_data = data.get("memory", {})
     memory_config = MemoryConfig(
@@ -185,7 +190,7 @@ def _create_config(data: Dict[str, Any]) -> Config:
         max_file_size=memory_data.get("max_file_size", 10000),
         auto_save_interval=memory_data.get("auto_save_interval", 300)
     )
-    
+
     # Parse logging config
     logging_data = data.get("logging", {})
     logging_config = LoggingConfig(
@@ -194,7 +199,7 @@ def _create_config(data: Dict[str, Any]) -> Config:
         max_file_size=logging_data.get("max_file_size", 10485760),
         backup_count=logging_data.get("backup_count", 5)
     )
-    
+
     # Parse bootstrap config
     bootstrap_data = data.get("bootstrap", {})
     bootstrap_config = BootstrapConfig(
@@ -217,34 +222,34 @@ def _create_config(data: Dict[str, Any]) -> Config:
 
 def validate_config(config: Config) -> None:
     """Validate configuration for common issues.
-    
+
     Args:
         config: Configuration to validate
-        
+
     Raises:
         ConfigError: If configuration is invalid
     """
     # Validate default provider exists
     if config.llm.default_provider not in config.llm.providers:
         raise ConfigError(f"Default provider '{config.llm.default_provider}' not found in providers")
-    
+
     # Validate default model exists in default provider
     default_provider = config.llm.providers[config.llm.default_provider]
     model_names = [model.name for model in default_provider.models]
     model_aliases = [model.alias for model in default_provider.models]
-    
-    if (config.llm.default_model not in model_names and 
+
+    if (config.llm.default_model not in model_names and
         config.llm.default_model not in model_aliases):
         raise ConfigError(
             f"Default model '{config.llm.default_model}' not found in provider "
             f"'{config.llm.default_provider}'"
         )
-    
+
     # Validate API keys for non-local providers
     for provider_name, provider in config.llm.providers.items():
         if provider_name != "ollama" and not provider.api_key:
             raise ConfigError(f"API key required for provider '{provider_name}'")
-    
+
     # Validate directories exist or can be created
     for directory in [config.memory.directory, config.logging.directory]:
         try:
@@ -255,11 +260,11 @@ def validate_config(config: Config) -> None:
 
 def get_model_by_name_or_alias(provider: ProviderConfig, model_identifier: str) -> Optional[ModelConfig]:
     """Get model by name or alias from a provider.
-    
+
     Args:
         provider: Provider configuration
         model_identifier: Model name or alias
-        
+
     Returns:
         ModelConfig if found, None otherwise
     """
