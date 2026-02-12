@@ -87,7 +87,7 @@ def main():
             print("Type 'exit' to quit, 'help' for commands")
             print("-" * 50)
 
-            # TODO: move conversation loop to core.py
+            # TODO-AIDER: move conversation loop to core.py
             while True:
                 try:
                     user_input = input("> ").strip()
