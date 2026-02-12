@@ -433,7 +433,7 @@ docs/
 - CLI interface with proper error handling
     - Status: done for now.
 - Bootstrapping procedure
-    - Status: work in progress.
+    - Status: done for now.
 - LLM client wrapper with prompt assembly.
 - Basic tool registry and simple tools (filesystem read/write)
 - Conversation history with persistence and session management

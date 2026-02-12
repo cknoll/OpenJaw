@@ -7,6 +7,7 @@ from pathlib import Path
 from .config import load_config, validate_config, ConfigError
 from .logging import setup_logging, get_logger
 from . import core
+from . import release
 
 # useful for debugging
 from ipydex import IPS, activate_ips_on_exception
@@ -49,8 +50,17 @@ def main():
         action="store_true",
         help="Run bootstrap in non-interactive mode using default values"
     )
+    parser.add_argument(
+        "--version",
+        action="store_true",
+        help="Print version and exit"
+    )
 
     args = parser.parse_args()
+
+    if args.version:
+        print(f"OpenJaw {release.__version__}")
+        sys.exit(0)
 
     logger = None
 
