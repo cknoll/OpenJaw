@@ -358,10 +358,13 @@ pytest -v
 - Security improvements (input validation, audit logging)
 - Cron integration and scheduling
 
-**Note**: Unit tests should be written alongside each component during implementation.
+**Note**: Unit tests and docs should be written alongside each component during implementation (but in a separate aider-run).
 
 ---
 
 ## Progress Notes
 
 (This section hosts notes on how the implementation progresses and what are current challenges. See also status remarks in the "Ordered Implementation Plan").
+
+
+!! TODO-AIDER: add a documentation strategy. the docs should be kept rudimentary (only md files for now). The goal is that developer or an ai agent can read and understand them and know how to bootstrap, use, debug and maybe improve openjaw.
