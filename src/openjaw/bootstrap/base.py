@@ -1,6 +1,7 @@
 """Main bootstrapping logic for OpenJaw setup."""
 
 import os
+import shutil
 from pathlib import Path
 from string import Template
 
@@ -43,6 +44,28 @@ class BootstrapManager:
     def create_workspace(self):
         """Create workspace directory if it doesn't exist."""
         self.workspace_dir.mkdir(exist_ok=True)
+
+    def copy_example_config_files(self, target_dir=None):
+        """Copy example config files to target directory and rename them."""
+        if target_dir is None:
+            target_dir = Path.cwd()
+        else:
+            target_dir = Path(target_dir)
+        
+        # Get the project root directory (go up from src/openjaw/bootstrap/)
+        project_root = Path(__file__).parent.parent.parent.parent
+        
+        # Copy config-example.toml to config.toml
+        config_example = project_root / "config-example.toml"
+        config_target = target_dir / "config.toml"
+        if config_example.exists():
+            shutil.copy2(config_example, config_target)
+        
+        # Copy secrets-example.toml to secrets.toml
+        secrets_example = project_root / "secrets-example.toml"
+        secrets_target = target_dir / "secrets.toml"
+        if secrets_example.exists():
+            shutil.copy2(secrets_example, secrets_target)
 
     def _gather_user_input(self):
         """Gather user input for bootstrap configuration."""

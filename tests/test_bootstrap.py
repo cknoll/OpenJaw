@@ -4,27 +4,12 @@ import unittest
 import subprocess
 import tempfile
 import os
-import shutil
 from pathlib import Path
+from openjaw.bootstrap.base import BootstrapManager
 
 
 class TestBootstrap(unittest.TestCase):
     """Test bootstrap functionality."""
-
-    def _copy_example_config_files(self, target_dir):
-        """Copy example config files to target directory and rename them."""
-        # Get the project root directory (assuming we're in tests/ subdirectory)
-        project_root = Path(__file__).parent.parent
-        
-        # Copy config-example.toml to config.toml
-        config_example = project_root / "config-example.toml"
-        config_target = Path(target_dir) / "config.toml"
-        shutil.copy2(config_example, config_target)
-        
-        # Copy secrets-example.toml to secrets.toml
-        secrets_example = project_root / "secrets-example.toml"
-        secrets_target = Path(target_dir) / "secrets.toml"
-        shutil.copy2(secrets_example, secrets_target)
 
     def test_bootstrap_non_interactive_system_call(self):
         """Test that 'openjaw bootstrap --non-interactive' creates expected files."""
@@ -34,8 +19,9 @@ class TestBootstrap(unittest.TestCase):
             os.chdir(temp_dir)
 
             try:
-                # Copy example config files to temp directory
-                self._copy_example_config_files(temp_dir)
+                # Copy example config files to temp directory using BootstrapManager
+                manager = BootstrapManager()
+                manager.copy_example_config_files(temp_dir)
 
                 # Run the bootstrap command
                 result = subprocess.run(
