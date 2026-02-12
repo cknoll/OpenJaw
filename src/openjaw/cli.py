@@ -56,6 +56,13 @@ def main():
         
         # Setup logging
         logger = setup_logging(config.logging)
+        
+        # Log debug mode activation with human-readable timestamp
+        if args.debug:
+            from datetime import datetime
+            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            logger.debug(f"Started in debugging mode at {timestamp}")
+        
         logger.info("OpenJaw CLI starting")
         logger.debug(f"Arguments: {vars(args)}")
         
