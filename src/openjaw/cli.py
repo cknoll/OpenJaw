@@ -51,19 +51,11 @@ def main():
 
     logger = None
 
-    # TODO-AIDER: Solve the following Problem:
-
-    # config files are usually not available during bootstrapping but currently the cli workflow expects it.
-    # Proposed solution:
-    # Add optional argument "allow_fallback" in config-loading (default: false).
-    # The if we are in bootstrapping mode this argument should be true.
-
-    # `allow_fallback=True` has the consequence, that we do not load the "real" config files but the example config files instead.
-    # Hint: to implement this you do not need the content of those files, just assume they are there.
-
     try:
         # Load and validate configuration
-        config = load_config(args.config, args.secrets)
+        # Use fallback to example config files when in bootstrap mode
+        allow_fallback = (args.cmd == "bootstrap")
+        config = load_config(args.config, args.secrets, allow_fallback=allow_fallback)
         validate_config(config)
 
         # Override log level if debug flag is set

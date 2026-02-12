@@ -83,12 +83,13 @@ class ConfigError(Exception):
     pass
 
 
-def load_config(config_path: str = "config.toml", secrets_path: str = "secrets.toml") -> Config:
+def load_config(config_path: str = "config.toml", secrets_path: str = "secrets.toml", allow_fallback: bool = False) -> Config:
     """Load configuration from TOML files.
 
     Args:
         config_path: Path to the main configuration file
         secrets_path: Path to the secrets configuration file
+        allow_fallback: If True, fall back to example config files when main files don't exist
 
     Returns:
         Config: Loaded and validated configuration
@@ -101,12 +102,17 @@ def load_config(config_path: str = "config.toml", secrets_path: str = "secrets.t
 
     # Load main config
     if not config_file.exists():
+        if allow_fallback:
+            # Fall back to example config file
+            config_file = Path(config_path.replace(".toml", "-example.toml"))
+            if not config_file.exists():
+                raise ConfigError(f"Neither configuration file nor example file found: {config_path}")
+        else:
+            # for manual debugging
+            # from ipydex import IPS
+            # IPS()
 
-        # for manual debugging
-        # from ipydex import IPS
-        # IPS()
-
-        raise ConfigError(f"Configuration file not found: {config_path}")
+            raise ConfigError(f"Configuration file not found: {config_path}")
 
     try:
         with open(config_file, "rb") as f:
@@ -122,6 +128,15 @@ def load_config(config_path: str = "config.toml", secrets_path: str = "secrets.t
                 secrets_data = tomllib.load(f)
         except Exception as e:
             raise ConfigError(f"Failed to load secrets file {secrets_path}: {e}")
+    elif allow_fallback:
+        # Fall back to example secrets file
+        secrets_fallback = Path(secrets_path.replace(".toml", "-example.toml"))
+        if secrets_fallback.exists():
+            try:
+                with open(secrets_fallback, "rb") as f:
+                    secrets_data = tomllib.load(f)
+            except Exception as e:
+                raise ConfigError(f"Failed to load example secrets file {secrets_fallback}: {e}")
 
     # Merge secrets into config
     _merge_secrets(config_data, secrets_data)
