@@ -62,3 +62,14 @@ level = "INFO"
 directory = "./logs"
 max_file_size = 10485760  # 10MB
 backup_count = 5
+
+
+# Bootstrap Configuration
+[bootstrap]
+ai_name = "Aladin"
+ai_vibe = "Helpful and cautious"
+user_name = "User"
+user_pronouns = "they/them"
+# user_timezone = "Etc/UTC (UTC, +0000)"  # universal default
+user_timezone = "Europe/Berlin (CET, +0100)"  # simplify development for the maintainer
+user_notes = "Just met during bootstrap."
