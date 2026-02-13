@@ -33,7 +33,7 @@ class Agent:
         """Initialize conversation with system prompt."""
         # Get available tools for prompt building
         available_tools = self.tool_registry.get_tool_schemas() if self.tool_registry.list_tools() else None
-        
+
         system_prompt = self.prompt_builder.build_system_prompt(
             tools=available_tools, include_context_files=True
         )
@@ -67,24 +67,27 @@ class Agent:
             async with self.llm_client as client:
                 response = await client.chat(messages=self.conversation_history, tools=tools)
 
+            self.logger.debug(f"Raw LLM response: {response}")
+            self.logger.debug(f"Tool calls: {response.tool_calls}")
+
             # Handle tool calls if present
             if response.tool_calls:
                 self.logger.info(f"Executing {len(response.tool_calls)} tool calls")
-                
+
                 # Add assistant message with tool calls to history
                 self.conversation_history.append({"role": "assistant", "content": response.content})
-                
+
                 # Execute each tool call
                 for tool_call in response.tool_calls:
                     self.logger.debug(f"Executing tool: {tool_call.name} with args: {tool_call.arguments}")
-                    
+
                     # Execute the tool
                     tool_result = await self.tool_executor.execute(tool_call.name, tool_call.arguments)
-                    
+
                     # Format result for LLM and add to conversation
                     formatted_result = self.tool_executor.format_result_for_llm(tool_result)
                     self.conversation_history.append({"role": "user", "content": formatted_result})
-                
+
                 # Get final response from LLM after tool execution
                 response = await client.chat(messages=self.conversation_history, tools=tools)
 

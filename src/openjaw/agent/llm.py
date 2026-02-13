@@ -194,6 +194,8 @@ class LLMClient:
         if tools:
             payload["tools"] = tools
 
+        self.logger.debug(f"Ollama API request payload: {payload}")
+
         try:
             async with self.session.post(f"{provider.base_url}/api/chat", headers=headers, json=payload) as response:
                 if response.status != 200:
