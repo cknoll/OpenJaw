@@ -76,49 +76,34 @@ class ToolRegistry:
         return {name: tool for name, tool in self._tools.items()
                 if tool.category == category}
 
-    def get_tool_schemas(self) -> List[Dict[str, Any]]:
+    def get_tool_schemas(self, provider: str = "openai") -> List[Dict[str, Any]]:
         """Get all tool schemas formatted for LLM function calling.
 
+        Args:
+            provider: LLM provider name ("openai", "anthropic", "ollama")
+
         Returns:
-            List of tool schemas suitable for LLM APIs
+            List of tool schemas suitable for the specified LLM provider
         """
-
-        # TODO-AIDER: I think for ollama the schema below is wrong.
-        # I found the following example in the docs (might be helpful even if it refers to a simple use case)
-
-#   curl -s http://localhost:11434/api/chat -H "Content-Type: application/json" -d '{
-#   "model": "qwen3",
-#   "messages": [{"role": "user", "content": "What is the temperature in New York?"}],
-#   "stream": false,
-#   "tools": [
-#     {
-#       "type": "function",
-#       "function": {
-#         "name": "get_temperature",
-#         "description": "Get the current temperature for a city",
-#         "parameters": {
-#           "type": "object",
-#           "required": ["city"],
-#           "properties": {
-#             "city": {"type": "string", "description": "The name of the city"}
-#           }
-#         }
-#       }
-#     }
-#   ]
-# }'
-
-        # Maybe this function (get_tool_schemas) must know the target LLM and return the right schema
-
-
-
         schemas = []
         for tool in self._tools.values():
-            schema = {
-                "name": tool.name,
-                "description": tool.description,
-                **tool.schema
-            }
+            if provider == "ollama":
+                # Ollama expects tools wrapped in a "function" object with "type": "function"
+                schema = {
+                    "type": "function",
+                    "function": {
+                        "name": tool.name,
+                        "description": tool.description,
+                        **tool.schema
+                    }
+                }
+            else:
+                # OpenAI/Anthropic format (direct tool definition)
+                schema = {
+                    "name": tool.name,
+                    "description": tool.description,
+                    **tool.schema
+                }
             schemas.append(schema)
         return schemas
 

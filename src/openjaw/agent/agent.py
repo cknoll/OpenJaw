@@ -31,9 +31,10 @@ class Agent:
 
     def _initialize_system_prompt(self):
         """Initialize conversation with system prompt."""
-        # Get available tools for prompt building
-        available_tools = self.tool_registry.get_tool_schemas() if self.tool_registry.list_tools() else None
-
+        # Get available tools for prompt building (use default provider format)
+        provider_name = self.config.llm.default_provider
+        available_tools = self.tool_registry.get_tool_schemas(provider_name) if self.tool_registry.list_tools() else None
+        
         system_prompt = self.prompt_builder.build_system_prompt(
             tools=available_tools, include_context_files=True
         )
@@ -60,8 +61,9 @@ class Agent:
         self.conversation_history.append({"role": "user", "content": user_message})
 
         try:
-            # Get available tools for LLM
-            tools = self.tool_registry.get_tool_schemas() if self.tool_registry.list_tools() else None
+            # Get available tools for LLM (format for the provider being used)
+            provider_name = self.config.llm.default_provider
+            tools = self.tool_registry.get_tool_schemas(provider_name) if self.tool_registry.list_tools() else None
 
             # Send conversation to LLM with tools
             async with self.llm_client as client:
