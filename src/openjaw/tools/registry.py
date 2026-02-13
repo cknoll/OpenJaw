@@ -82,6 +82,36 @@ class ToolRegistry:
         Returns:
             List of tool schemas suitable for LLM APIs
         """
+
+        # TODO-AIDER: I think for ollama the schema below is wrong.
+        # I found the following example in the docs (might be helpful even if it refers to a simple use case)
+
+#   curl -s http://localhost:11434/api/chat -H "Content-Type: application/json" -d '{
+#   "model": "qwen3",
+#   "messages": [{"role": "user", "content": "What is the temperature in New York?"}],
+#   "stream": false,
+#   "tools": [
+#     {
+#       "type": "function",
+#       "function": {
+#         "name": "get_temperature",
+#         "description": "Get the current temperature for a city",
+#         "parameters": {
+#           "type": "object",
+#           "required": ["city"],
+#           "properties": {
+#             "city": {"type": "string", "description": "The name of the city"}
+#           }
+#         }
+#       }
+#     }
+#   ]
+# }'
+
+        # Maybe this function (get_tool_schemas) must know the target LLM and return the right schema
+
+
+
         schemas = []
         for tool in self._tools.values():
             schema = {
