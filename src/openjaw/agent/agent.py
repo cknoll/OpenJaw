@@ -7,6 +7,7 @@ from .llm import LLMClient, LLMResponse, LLMClientError
 from .prompts import PromptBuilder
 from ..config import Config
 from ..logging import get_logger
+from ..tools import get_registry, ToolExecutor
 
 
 class Agent:
@@ -18,6 +19,10 @@ class Agent:
         self.llm_client = LLMClient(config)
         self.prompt_builder = PromptBuilder()
 
+        # Tool system
+        self.tool_registry = get_registry()
+        self.tool_executor = ToolExecutor(self.tool_registry)
+
         # In-memory conversation history
         self.conversation_history: List[Dict[str, str]] = []
 
@@ -26,8 +31,11 @@ class Agent:
 
     def _initialize_system_prompt(self):
         """Initialize conversation with system prompt."""
+        # Get available tools for prompt building
+        available_tools = self.tool_registry.get_tool_schemas() if self.tool_registry.list_tools() else None
+        
         system_prompt = self.prompt_builder.build_system_prompt(
-            tools=None, include_context_files=True  # No tools for now
+            tools=available_tools, include_context_files=True
         )
 
         self.conversation_history.append({"role": "system", "content": system_prompt})
@@ -52,20 +60,38 @@ class Agent:
         self.conversation_history.append({"role": "user", "content": user_message})
 
         try:
-            # Send conversation to LLM
-            async with self.llm_client as client:
-                response = await client.chat(messages=self.conversation_history, tools=None)  # No tools for now
+            # Get available tools for LLM
+            tools = self.tool_registry.get_tool_schemas() if self.tool_registry.list_tools() else None
 
-            # Add assistant response to conversation history
+            # Send conversation to LLM with tools
+            async with self.llm_client as client:
+                response = await client.chat(messages=self.conversation_history, tools=tools)
+
+            # Handle tool calls if present
+            if response.tool_calls:
+                self.logger.info(f"Executing {len(response.tool_calls)} tool calls")
+                
+                # Add assistant message with tool calls to history
+                self.conversation_history.append({"role": "assistant", "content": response.content})
+                
+                # Execute each tool call
+                for tool_call in response.tool_calls:
+                    self.logger.debug(f"Executing tool: {tool_call.name} with args: {tool_call.arguments}")
+                    
+                    # Execute the tool
+                    tool_result = await self.tool_executor.execute(tool_call.name, tool_call.arguments)
+                    
+                    # Format result for LLM and add to conversation
+                    formatted_result = self.tool_executor.format_result_for_llm(tool_result)
+                    self.conversation_history.append({"role": "user", "content": formatted_result})
+                
+                # Get final response from LLM after tool execution
+                response = await client.chat(messages=self.conversation_history, tools=tools)
+
+            # Add final assistant response to conversation history
             self.conversation_history.append({"role": "assistant", "content": response.content})
 
             self.logger.debug(f"LLM response received: {len(response.content)} characters")
-
-            # For now, we're not handling tool calls - just return the content
-            if response.tool_calls:
-                self.logger.warning(
-                    f"Received {len(response.tool_calls)} tool calls but tool execution not implemented yet"
-                )
 
             return response.content
 

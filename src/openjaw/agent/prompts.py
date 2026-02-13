@@ -102,10 +102,25 @@ Be helpful, accurate, and safe in your responses."""
         for tool in tools:
             name = tool.get("name", "unknown")
             description = tool.get("description", "No description")
-            tools_section.append(f"- **{name}**: {description}")
+            
+            # Show parameters if available
+            parameters = tool.get("parameters", {}).get("properties", {})
+            if parameters:
+                param_list = []
+                required = tool.get("parameters", {}).get("required", [])
+                for param_name, param_info in parameters.items():
+                    param_type = param_info.get("type", "unknown")
+                    param_desc = param_info.get("description", "")
+                    required_marker = " (required)" if param_name in required else " (optional)"
+                    param_list.append(f"  - {param_name} ({param_type}){required_marker}: {param_desc}")
+                
+                params_text = "\n".join(param_list)
+                tools_section.append(f"- **{name}**: {description}\n{params_text}")
+            else:
+                tools_section.append(f"- **{name}**: {description}")
 
         tools_section.append(
-            "\nUse tools by calling them with the appropriate parameters. Always validate the results."
+            "\nUse tools by calling them with the appropriate parameters. Always explain what you're doing before using a tool."
         )
 
         return "\n".join(tools_section)
