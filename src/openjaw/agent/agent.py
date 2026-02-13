@@ -91,8 +91,8 @@ class Agent:
                     self.conversation_history.append({"role": "user", "content": formatted_result})
 
                 # Get final response from LLM after tool execution
-                response = await client.chat(messages=self.conversation_history, tools=tools)
-
+                async with self.llm_client as client:
+                    response = await client.chat(messages=self.conversation_history, tools=tools)
             # Add final assistant response to conversation history
             self.conversation_history.append({"role": "assistant", "content": response.content})
 
