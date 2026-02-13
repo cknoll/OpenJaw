@@ -252,14 +252,32 @@ class LLMClient:
         content = message.get("content", "")
         tool_calls = []
 
-        # Ollama tool call parsing may need adjustment based on actual response format
+        # Parse Ollama tool calls - they have a different structure than OpenAI
         if message.get("tool_calls"):
             for tool_call in message["tool_calls"]:
+                # Extract tool name and arguments from Ollama's structure
+                function_info = tool_call.get("function", {})
+                tool_name = function_info.get("name", "")
+                tool_args = function_info.get("arguments", {})
+
+                # Skip tool calls with empty names (indicates parsing issues)
+                if not tool_name:
+                    self.logger.warning(f"Skipping tool call with empty name: {tool_call}")
+                    continue
+
+                # Handle arguments - they might be a string that needs JSON parsing
+                if isinstance(tool_args, str):
+                    try:
+                        tool_args = json.loads(tool_args)
+                    except json.JSONDecodeError:
+                        self.logger.warning(f"Failed to parse tool arguments as JSON: {tool_args}")
+                        tool_args = {}
+
                 tool_calls.append(
                     ToolCall(
                         id=tool_call.get("id", ""),
-                        name=tool_call.get("function", {}).get("name", ""),
-                        arguments=tool_call.get("function", {}).get("arguments", {}),
+                        name=tool_name,
+                        arguments=tool_args,
                     )
                 )
 
