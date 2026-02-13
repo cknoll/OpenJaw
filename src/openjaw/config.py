@@ -85,6 +85,9 @@ class Config:
     logging: LoggingConfig = field(default_factory=LoggingConfig)
     bootstrap: BootstrapConfig = field(default_factory=BootstrapConfig)
 
+    # hardcoded flag to prevent exceptions from being caught (simplifies debugging)
+    DEVMODE = True
+
 
 class ConfigError(Exception):
     """Configuration-related error."""

@@ -34,7 +34,7 @@ class Agent:
         # Get available tools for prompt building (use default provider format)
         provider_name = self.config.llm.default_provider
         available_tools = self.tool_registry.get_tool_schemas(provider_name) if self.tool_registry.list_tools() else None
-        
+
         system_prompt = self.prompt_builder.build_system_prompt(
             tools=available_tools, include_context_files=True
         )

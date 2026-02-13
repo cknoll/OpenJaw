@@ -70,10 +70,14 @@ async def interactive_loop(config):
                     logger.error(f"LLM error: {e}")
                     print(f"❌ Error communicating with AI: {e}")
                     print("Please check your configuration and try again.")
+                    if config.DEVMODE:
+                        raise
 
                 except Exception as e:
                     logger.error(f"Unexpected error: {e}")
                     print(f"❌ Unexpected error: {e}")
+                    if config.DEVMODE:
+                        raise
 
         except KeyboardInterrupt:
             logger.info("Interrupted by user (Ctrl+C)")
