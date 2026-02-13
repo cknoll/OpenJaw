@@ -201,6 +201,7 @@ class LLMClient:
                     raise LLMClientError(f"Ollama API error {response.status}: {error_text}")
 
                 data = await response.json()
+                self.logger.debug(f"Raw Ollama response data: {data}")
                 return self._parse_ollama_response(data, model.name)
 
         except aiohttp.ClientError as e:
