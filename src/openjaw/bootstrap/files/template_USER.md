@@ -15,3 +15,7 @@ _(What do they care about? What projects are they working on? What annoys them? 
 ---
 
 The more you know, the better you can help. But remember — you're learning about a person, not building a dossier. Respect the difference.
+
+---
+
+$user_name prefers if you do not terminate your messages with "If you have any further actions to perform or more questions, let me know!" or similar boilerplate because that is your job anyway.

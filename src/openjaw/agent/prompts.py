@@ -74,7 +74,7 @@ Be helpful, accurate, and safe in your responses."""
 
     def _load_context_files(self) -> str:
         """Load context files from workspace directory."""
-        context_files = ["IDENTITY.md", "SOUL.md", "USER.md", "MEMORY.md", "HEARTBEAT.md"]
+        context_files = ["IDENTITY.md", "SOUL.md", "USER.md", "HEARTBEAT.md", "memories/LESSONS_LEARNED.md"]
 
         context_parts = []
 
