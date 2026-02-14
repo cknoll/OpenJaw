@@ -39,9 +39,15 @@ def main():
 
     try:
         # Load and validate configuration
-        # Use fallback to example config files when in bootstrap mode
-        allow_fallback = args.cmd == "bootstrap"
-        config = load_config(args.config, args.secrets, allow_fallback=allow_fallback)
+        # if an error occurs here, it requires special treatment
+        try:
+            # Use fallback to example config files when in bootstrap mode
+            allow_fallback = args.cmd == "bootstrap"
+            config = load_config(args.config, args.secrets, allow_fallback=allow_fallback)
+        except ConfigError as e:
+            config = None
+            raise
+        # validate configuration
         validate_config(config)
 
         # Override log level if debug flag is set
@@ -85,14 +91,14 @@ def main():
         if logger:
             logger.error(f"Configuration error: {e}")
         print(f"Configuration error: {e}", file=sys.stderr)
-        if config.DEVMODE:
+        if config and config.DEVMODE:
             raise
         sys.exit(1)
     except Exception as e:
         if logger:
             logger.exception(f"Unexpected error: {e}")
         print(f"Unexpected error: {e}", file=sys.stderr)
-        if config.DEVMODE:
+        if config and config.DEVMODE:
             raise
         sys.exit(1)
     finally:
