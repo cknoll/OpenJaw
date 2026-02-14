@@ -94,13 +94,16 @@ openjaw/
 │   ├── secrets-example.toml
 │   ├── tests/                      # see below
 │   └── docs/                       # see below
+├── sessions/              # files to persistently store session histories.
+│   ├── 20260214-123456-c3fa.json
+│   └── 20260214-123809-41c8.json
 ├── workspace/             # files which are created/modified by the agent
 │   ├── memories/          # Directory for .md mid term memory files
+│   │   ├── LESSONS_LEARNED.md
 │   │   └── 2026-02-11.md  # file for a specific day
 │   ├── AGENTS.md
 │   ├── HEARTBEAT.md
 │   ├── IDENTITY.md
-│   ├── MEMORY.md          # long term memory file
 │   ├── SOUL.md
 │   └── USER.md
 ├── cron/                  # specifications of jobs that should run at specific points in time
@@ -437,10 +440,10 @@ docs/
 - LLM client wrapper with prompt assembly.
     - Status: done for now.
 - Basic tool registry and simple tools (filesystem read/write)
-    - Status: currently working on it.
+    - Status: done for now.
 - Conversation history with persistence and session management
-- Agent core logic with basic tool execution
-- Advanced tools (shell, web, memory)
+- Spawning Sub-agents for a specific task
+- Advanced tools (web, memory)
 - Security improvements (input validation, audit logging)
 - Cron integration and scheduling
 
