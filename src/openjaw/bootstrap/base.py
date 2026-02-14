@@ -108,23 +108,21 @@ class BootstrapManager:
             "user_notes": user_notes,
         }
 
-    # TODO-AIDER: I manually created this function to reduce code duplication for template redering
-    # if you see any problems with it, please fix them.
-    # and use this function in `create_context_files` below
     def render_template(self, template_path: Path|str, target_path: Path|str, data: dict|None = None):
         if data is None:
             data = {}
         with open(template_path, "r") as f:
             template = Template(f.read())
 
-        # ensure that target_path is either a filename or contains at most two directories
-        target_path_parts = target_path.split(os.path.sep)[-1]
-        assert len(target_path_parts) <= 3
-        dir_parts = target_path_parts[:-1]
-        dir_path_abs = os.path.join(self.workspace_dir.as_posix(), *dir_parts)
-        os.makedirs(dir_path_abs, exist_ok=True)
-        target_path_abs = os.path.join(self.workspace_dir.as_posix(), *dir_parts, target_path_parts[-1])
-        with open(target_path_abs, "w") as f:
+        # Convert target_path to Path object and resolve relative to workspace_dir
+        target_path = Path(target_path)
+        if not target_path.is_absolute():
+            target_path = self.workspace_dir / target_path
+        
+        # Create parent directories if they don't exist
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        
+        with open(target_path, "w") as f:
             f.write(template.substitute(**data))
 
     def create_context_files(self, non_interactive=False):
@@ -145,31 +143,25 @@ class BootstrapManager:
 
         # Create IDENTITY.md from template
         identity_template_path = self.template_dir / "template_IDENTITY.md"
-        with open(identity_template_path, "r") as f:
-            identity_template = Template(f.read())
-
-        identity_content = identity_template.substitute(ai_name=user_data["ai_name"], ai_vibe=user_data["ai_vibe"])
-
-        identity_path = self.workspace_dir / "IDENTITY.md"
-        with open(identity_path, "w") as f:
-            f.write(identity_content)
+        self.render_template(
+            identity_template_path, 
+            "IDENTITY.md", 
+            {"ai_name": user_data["ai_name"], "ai_vibe": user_data["ai_vibe"]}
+        )
 
         # Create USER.md from template
         user_template_path = self.template_dir / "template_USER.md"
-        with open(user_template_path, "r") as f:
-            user_template = Template(f.read())
-
-        user_content = user_template.substitute(
-            user_name=user_data["user_name"],
-            user_call_name=user_data["user_call_name"],
-            user_pronouns=user_data["user_pronouns"],
-            user_timezone=user_data["user_timezone"],
-            user_notes=user_data["user_notes"],
+        self.render_template(
+            user_template_path,
+            "USER.md",
+            {
+                "user_name": user_data["user_name"],
+                "user_call_name": user_data["user_call_name"],
+                "user_pronouns": user_data["user_pronouns"],
+                "user_timezone": user_data["user_timezone"],
+                "user_notes": user_data["user_notes"],
+            }
         )
-
-        user_path = self.workspace_dir / "USER.md"
-        with open(user_path, "w") as f:
-            f.write(user_content)
 
         # Copy other template files to workspace (no templating needed)
         # Copy HEARTBEAT.md template
