@@ -3,8 +3,10 @@
 
 # Default LLM provider to use
 [llm]
-default_provider = "ollama"
-default_model = "qwen2.5:7b-instruct-q4_K_M"
+default_provider = "openrouter"
+default_model = "qwen/qwen-2.5-7b-instruct"
+# default_provider = "ollama"
+# default_model = "qwen2.5:7b-instruct-q4_K_M"
 
 # LLM Provider Configurations
 [llm.providers.anthropic]
@@ -30,6 +32,12 @@ models = [
     { name = "llama3.3", alias = "llama3.3", max_tokens = 131072 },
     { name = "qwen2.5:7b-instruct-q4_K_M", alias = "qwen7b", max_tokens = 32768 },
     { name = "yi:9b-v1.5-chat-q4_K_M", alias = "yi9b", max_tokens = 32768 }
+]
+
+[llm.providers.openrouter]
+base_url = "https://openrouter.ai/api/v1/"
+models = [
+    { name = "qwen/qwen-2.5-7b-instruct", alias = "qwen7b", max_tokens = 32768 },
 ]
 
 # Tool Configuration
