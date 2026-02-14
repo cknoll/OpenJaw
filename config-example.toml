@@ -24,8 +24,8 @@ models = [
 ]
 
 [llm.providers.ollama]
-# base_url = "http://localhost:11434"  # default
-base_url = "http://localhost:11435"     # with GPU enabled
+base_url = "http://localhost:11434"  # default
+# base_url = "http://localhost:11435"     # with GPU enabled
 models = [
     { name = "llama3.3", alias = "llama3.3", max_tokens = 131072 },
     { name = "qwen2.5:7b-instruct-q4_K_M", alias = "qwen7b", max_tokens = 32768 },
