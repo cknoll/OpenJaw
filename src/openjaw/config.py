@@ -39,7 +39,14 @@ class ToolsConfig:
     """Tools configuration."""
 
     enabled: List[str] = field(default_factory=list)
-    shell: Dict[str, Any] = field(default_factory=dict)
+    shell: Dict[str, Any] = field(default_factory=lambda: {
+        "allowed_commands": [],  # Empty means use defaults
+        "forbidden_patterns": [],  # Additional patterns to block
+        "max_execution_time": 30,
+        "max_output_size": 10000,
+        "enable_networking": False,  # TODO: Implement network isolation
+        "enable_filesystem_sandbox": False,  # TODO: Implement sandboxing
+    })
     filesystem: Dict[str, Any] = field(default_factory=dict)
     web: Dict[str, Any] = field(default_factory=dict)
 

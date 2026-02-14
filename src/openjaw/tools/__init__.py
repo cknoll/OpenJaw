@@ -5,6 +5,7 @@ from .executor import ToolExecutor, ToolResult
 
 # Import filesystem tools to register them
 from . import filesystem
+from . import shell
 
 __all__ = [
     "ToolRegistry",
