@@ -18,7 +18,7 @@ models = [
 ]
 
 [llm.providers.openai]
-base_url = "https://api.openai.com/v1"
+base_url = "https://api.openai.com"
 models = [
     { name = "gpt-4o", alias = "gpt-4o", max_tokens = 128000 },
     { name = "gpt-4o-mini", alias = "gpt-4o-mini", max_tokens = 128000 },
@@ -35,7 +35,7 @@ models = [
 ]
 
 [llm.providers.openrouter]
-base_url = "https://openrouter.ai/api/v1/"
+base_url = "https://openrouter.ai"
 models = [
     { name = "qwen/qwen-2.5-7b-instruct", alias = "qwen7b", max_tokens = 32768 },
 ]

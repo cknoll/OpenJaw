@@ -117,6 +117,8 @@ class LLMClient:
             return await self._chat_anthropic(messages, tools, provider, model)
         elif provider_name == "openai":
             return await self._chat_openai(messages, tools, provider, model)
+        elif provider_name == "openrouter":
+            return await self._chat_openai(messages, tools, provider, model)
         elif provider_name == "ollama":
             return await self._chat_ollama(messages, tools, provider, model)
         else:
