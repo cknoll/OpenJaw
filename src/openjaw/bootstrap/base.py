@@ -118,10 +118,10 @@ class BootstrapManager:
         target_path = Path(target_path)
         if not target_path.is_absolute():
             target_path = self.workspace_dir / target_path
-        
+
         # Create parent directories if they don't exist
         target_path.parent.mkdir(parents=True, exist_ok=True)
-        
+
         with open(target_path, "w") as f:
             f.write(template.substitute(**data))
 
@@ -144,8 +144,8 @@ class BootstrapManager:
         # Create IDENTITY.md from template
         identity_template_path = self.template_dir / "template_IDENTITY.md"
         self.render_template(
-            identity_template_path, 
-            "IDENTITY.md", 
+            identity_template_path,
+            "IDENTITY.md",
             {"ai_name": user_data["ai_name"], "ai_vibe": user_data["ai_vibe"]}
         )
 
@@ -166,17 +166,18 @@ class BootstrapManager:
         # Copy other template files to workspace using render_template
         # Copy HEARTBEAT.md template
         heartbeat_template_path = self.template_dir / "template_HEARTBEAT.md"
-        if heartbeat_template_path.exists():
-            self.render_template(heartbeat_template_path, "HEARTBEAT.md")
+        self.render_template(heartbeat_template_path, "HEARTBEAT.md")
 
         # Copy SOUL.md template
         soul_template_path = self.template_dir / "template_SOUL.md"
-        if soul_template_path.exists():
-            self.render_template(soul_template_path, "SOUL.md")
+        self.render_template(soul_template_path, "SOUL.md")
 
         # Create memories directory
-        memories_dir = self.workspace_dir / "memories"
+        memories_dir = self.workspace_dir / ""
         memories_dir.mkdir(exist_ok=True)
+        self.render_template(
+            soul_template_path, "memories/LESSONS_LEARNED.md", {"ai_name": user_data["ai_name"]}
+        )
 
         print(f"\nBootstrap complete! Files created in {self.workspace_dir.absolute()}:")
         print(f"- IDENTITY.md (AI assistant: {user_data['ai_name']})")
