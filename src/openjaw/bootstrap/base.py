@@ -163,20 +163,16 @@ class BootstrapManager:
             }
         )
 
-        # Copy other template files to workspace (no templating needed)
+        # Copy other template files to workspace using render_template
         # Copy HEARTBEAT.md template
-        heartbeat_src = self.template_dir / "template_HEARTBEAT.md"
-        heartbeat_dst = self.workspace_dir / "HEARTBEAT.md"
-        if heartbeat_src.exists():
-            with open(heartbeat_src, "r") as src, open(heartbeat_dst, "w") as dst:
-                dst.write(src.read())
+        heartbeat_template_path = self.template_dir / "template_HEARTBEAT.md"
+        if heartbeat_template_path.exists():
+            self.render_template(heartbeat_template_path, "HEARTBEAT.md")
 
         # Copy SOUL.md template
-        soul_src = self.template_dir / "template_SOUL.md"
-        soul_dst = self.workspace_dir / "SOUL.md"
-        if soul_src.exists():
-            with open(soul_src, "r") as src, open(soul_dst, "w") as dst:
-                dst.write(src.read())
+        soul_template_path = self.template_dir / "template_SOUL.md"
+        if soul_template_path.exists():
+            self.render_template(soul_template_path, "SOUL.md")
 
         # Create memories directory
         memories_dir = self.workspace_dir / "memories"
