@@ -108,6 +108,25 @@ class BootstrapManager:
             "user_notes": user_notes,
         }
 
+    # TODO-AIDER: I manually created this function to reduce code duplication for template redering
+    # if you see any problems with it, please fix them.
+    # and use this function in `create_context_files` below
+    def render_template(self, template_path: Path|str, target_path: Path|str, data: dict|None = None):
+        if data is None:
+            data = {}
+        with open(template_path, "r") as f:
+            template = Template(f.read())
+
+        # ensure that target_path is either a filename or contains at most two directories
+        target_path_parts = target_path.split(os.path.sep)[-1]
+        assert len(target_path_parts) <= 3
+        dir_parts = target_path_parts[:-1]
+        dir_path_abs = os.path.join(self.workspace_dir.as_posix(), *dir_parts)
+        os.makedirs(dir_path_abs, exist_ok=True)
+        target_path_abs = os.path.join(self.workspace_dir.as_posix(), *dir_parts, target_path_parts[-1])
+        with open(target_path_abs, "w") as f:
+            f.write(template.substitute(**data))
+
     def create_context_files(self, non_interactive=False):
         """Bootstrap OpenJaw by asking user questions and setting up workspace files."""
         if non_interactive:
