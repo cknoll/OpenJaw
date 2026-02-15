@@ -66,6 +66,9 @@ class BootstrapManager:
         if config_example.exists():
             shutil.copy2(config_example, config_target)
 
+
+        # TODO-AIDER: Add an cli option to omit bootstrapping the secrets file
+
         # Copy secrets-example.toml to secrets.toml
         secrets_example = project_root / "secrets-example.toml"
         secrets_target = target_dir / "secrets.toml"
