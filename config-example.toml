@@ -35,7 +35,7 @@ models = [
 ]
 
 [llm.providers.openrouter]
-base_url = "https://openrouter.ai"
+base_url = "https://openrouter.ai/api"
 models = [
     { name = "qwen/qwen-2.5-7b-instruct", alias = "qwen7b", max_tokens = 32768 },
 ]

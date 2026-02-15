@@ -161,17 +161,9 @@ class LLMClient:
         """Handle OpenAI API requests."""
         headers = {"Content-Type": "application/json", "Authorization": f"Bearer {provider.api_key}"}
 
-        payload = {"model": model.name, "messages": messages, "max_tokens": model.max_tokens, "stream": False}
+        payload = {"model": model.name, "messages": messages, "max_tokens": model.max_tokens}
 
-
-        payload = {
-            "model": "qwen/qwen-2.5-7b-instruct",
-            "messages": [
-            {"role": "user", "content": "Say hello and tell me about yourself in one sentence."}
-            ]
-        }
-
-        if 0 and tools:
+        if tools:
             payload["tools"] = [{"type": "function", "function": tool} for tool in tools]
 
         try:
@@ -181,14 +173,6 @@ class LLMClient:
                 if response.status != 200:
                     error_text = await response.text()
                     raise LLMClientError(f"OpenAI API error {response.status}: {error_text}")
-
-                # interactive debugging in async function
-                from ipydex import IPS, Container
-                # Embed in a thread to avoid loop conflicts
-                await asyncio.sleep(1)
-                debug_data = Container()
-                debug_data.fetch_locals()
-                await asyncio.to_thread(IPS, ns_extension={"dd": debug_data})
 
                 data = await response.json()
                 return self._parse_openai_response(data, model.name)
