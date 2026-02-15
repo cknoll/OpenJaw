@@ -172,9 +172,8 @@ class BootstrapManager:
         soul_template_path = self.template_dir / "template_SOUL.md"
         self.render_template(soul_template_path, "SOUL.md")
 
-        # Create memories directory
-        memories_dir = self.workspace_dir / ""
-        memories_dir.mkdir(exist_ok=True)
+        # Create LESSONS_LEARNED.md in memories directory
+        memories_template_path = self.template_dir / "template_LESSONS_LEARNED.md"
         self.render_template(
             soul_template_path, "memories/LESSONS_LEARNED.md", {"ai_name": user_data["ai_name"]}
         )
