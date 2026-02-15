@@ -67,7 +67,10 @@ class BootstrapManager:
             shutil.copy2(config_example, config_target)
 
         # Copy secrets-example.toml to secrets.toml (unless --no-secrets is specified)
-        if not no_secrets:
+        if no_secrets:
+            # logging mechanism is not yet established
+            print("Skipping secrets.toml")
+        else:
             secrets_example = project_root / "secrets-example.toml"
             secrets_target = target_dir / "secrets.toml"
             if secrets_example.exists():
@@ -176,7 +179,7 @@ class BootstrapManager:
         # Create LESSONS_LEARNED.md in memories directory
         memories_template_path = self.template_dir / "template_LESSONS_LEARNED.md"
         self.render_template(
-            soul_template_path, "memories/LESSONS_LEARNED.md", {"ai_name": user_data["ai_name"]}
+            memories_template_path, "memories/LESSONS_LEARNED.md", {"ai_name": user_data["ai_name"]}
         )
 
         print(f"\nBootstrap complete! Files created in {self.workspace_dir.absolute()}:")
