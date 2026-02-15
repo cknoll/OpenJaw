@@ -52,7 +52,7 @@ MAX_OUTPUT_SIZE = 10000  # characters
                     "description": "Shell command to execute (will be validated for safety)"
                 },
                 "working_directory": {
-                    "type": "string",
+                    "type": ("string", "null"),
                     "description": "Working directory for command execution (optional, defaults to current directory)"
                 }
             },
@@ -61,7 +61,7 @@ MAX_OUTPUT_SIZE = 10000  # characters
     },
     category="shell"
 )
-async def execute_shell(command: str, working_directory: str = ".") -> Dict[str, Any]:
+async def execute_shell(command: str, working_directory: str|None = ".") -> Dict[str, Any]:
     """Execute a shell command with safety restrictions.
 
     Args:
@@ -80,8 +80,10 @@ async def execute_shell(command: str, working_directory: str = ".") -> Dict[str,
 
     # Validate and sanitize command
     _validate_command(command)
-    
+
     # Validate working directory
+    if working_directory is None:
+        working_directory = os.getcwd()
     work_dir = Path(working_directory).resolve()
     if not work_dir.exists():
         raise FileNotFoundError(f"Working directory does not exist: {working_directory}")
@@ -94,7 +96,7 @@ async def execute_shell(command: str, working_directory: str = ".") -> Dict[str,
         # TODO: Add resource limits (memory, CPU)
         # TODO: Add network isolation options
         # TODO: Add filesystem sandboxing
-        
+
         # Execute command with timeout
         process = await asyncio.create_subprocess_shell(
             command,
@@ -171,7 +173,7 @@ def _validate_command(command: str) -> None:
 
     # TODO: Add more sophisticated parsing for complex commands
     # TODO: Handle pipes, redirects, and command chaining
-    
+
     # Extract the base command (first word)
     try:
         # Simple parsing - just get the first command
@@ -179,9 +181,9 @@ def _validate_command(command: str) -> None:
         tokens = shlex.split(command)
         if not tokens:
             raise ValueError("No command found")
-        
+
         base_command = tokens[0]
-        
+
         # Handle commands with path
         if '/' in base_command:
             base_command = Path(base_command).name
