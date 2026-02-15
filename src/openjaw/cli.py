@@ -27,6 +27,9 @@ def main():
     parser.add_argument(
         "--non-interactive", action="store_true", help="Run bootstrap in non-interactive mode using default values"
     )
+    parser.add_argument(
+        "--no-secrets", action="store_true", help="Skip copying secrets file during bootstrap"
+    )
     parser.add_argument("--version", action="store_true", help="Print version and exit")
 
     args = parser.parse_args()
@@ -78,7 +81,7 @@ def main():
                 logger.info("Starting bootstrap procedure")
                 from .bootstrap.base import bootstrap
 
-                bootstrap(non_interactive=args.non_interactive, config=config)
+                bootstrap(non_interactive=args.non_interactive, config=config, no_secrets=args.no_secrets)
             else:
                 print(f"Unknown command: {args.cmd}")
                 core.main()

@@ -35,10 +35,10 @@ class BootstrapManager:
             self.default_user_timezone = "_(to learn)_"
             self.default_user_notes = "Just met during bootstrap."
 
-    def bootstrap(self, non_interactive=False, target_dir=None):
+    def bootstrap(self, non_interactive=False, target_dir=None, no_secrets=False):
         """Main bootstrap entry point."""
         self.create_workspace(target_dir)
-        self.copy_example_config_files(target_dir)
+        self.copy_example_config_files(target_dir, no_secrets=no_secrets)
         self.create_context_files(non_interactive=non_interactive)
 
     def create_workspace(self, target_dir=None):
@@ -53,7 +53,7 @@ class BootstrapManager:
             target_dir = Path(target_dir)
         return target_dir
 
-    def copy_example_config_files(self, target_dir=None):
+    def copy_example_config_files(self, target_dir=None, no_secrets=False):
         """Copy example config files to target directory and rename them."""
         target_dir = self._get_target_dir_as_path(target_dir)
 
@@ -66,14 +66,12 @@ class BootstrapManager:
         if config_example.exists():
             shutil.copy2(config_example, config_target)
 
-
-        # TODO-AIDER: Add an cli option to omit bootstrapping the secrets file
-
-        # Copy secrets-example.toml to secrets.toml
-        secrets_example = project_root / "secrets-example.toml"
-        secrets_target = target_dir / "secrets.toml"
-        if secrets_example.exists():
-            shutil.copy2(secrets_example, secrets_target)
+        # Copy secrets-example.toml to secrets.toml (unless --no-secrets is specified)
+        if not no_secrets:
+            secrets_example = project_root / "secrets-example.toml"
+            secrets_target = target_dir / "secrets.toml"
+            if secrets_example.exists():
+                shutil.copy2(secrets_example, secrets_target)
 
     def _gather_user_input(self):
         """Gather user input for bootstrap configuration."""
@@ -190,7 +188,7 @@ class BootstrapManager:
         print("\nYou can now start using OpenJaw!")
 
 
-def bootstrap(non_interactive=False, config=None):
+def bootstrap(non_interactive=False, config=None, no_secrets=False):
     """Legacy function wrapper for backward compatibility."""
     manager = BootstrapManager(config)
-    manager.bootstrap(non_interactive=non_interactive)
+    manager.bootstrap(non_interactive=non_interactive, no_secrets=no_secrets)
