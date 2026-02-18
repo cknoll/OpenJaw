@@ -56,6 +56,8 @@ class MemoryConfig:
     """Memory configuration."""
 
     directory: str = "./workspace/memories"
+    sessions_directory: str = "./sessions"
+    auto_save_sessions: bool = True
     max_file_size: int = 10000
     auto_save_interval: int = 300
 
@@ -221,6 +223,8 @@ def _create_config(data: Dict[str, Any]) -> Config:
     memory_data = data.get("memory", {})
     memory_config = MemoryConfig(
         directory=memory_data.get("directory", "./workspace/memories"),
+        sessions_directory=memory_data.get("sessions_directory", "./sessions"),
+        auto_save_sessions=memory_data.get("auto_save_sessions", True),
         max_file_size=memory_data.get("max_file_size", 10000),
         auto_save_interval=memory_data.get("auto_save_interval", 300),
     )
@@ -279,7 +283,7 @@ def validate_config(config: Config) -> None:
             raise ConfigError(f"API key required for provider '{provider_name}'")
 
     # Validate directories exist or can be created
-    for directory in [config.memory.directory, config.logging.directory]:
+    for directory in [config.memory.directory, config.memory.sessions_directory, config.logging.directory]:
         try:
             Path(directory).mkdir(parents=True, exist_ok=True)
         except Exception as e:
