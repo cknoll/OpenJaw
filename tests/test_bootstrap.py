@@ -9,6 +9,9 @@ from openjaw.bootstrap.base import BootstrapManager
 
 from ipydex import IPS
 
+DEFAULT_AI_NAME = "Aladin"
+DEFAULT_USER_NAME = "User"
+
 
 class TestBootstrap(unittest.TestCase):
     """Test bootstrap functionality."""
@@ -65,12 +68,12 @@ class TestBootstrap(unittest.TestCase):
 
                 # Check that IDENTITY.md contains the configured AI name
                 identity_content = Path("workspace/IDENTITY.md").read_text()
-                self.assertIn("TestAI", identity_content,
+                self.assertIn(DEFAULT_AI_NAME, identity_content,
                             "IDENTITY.md should contain the configured AI name")
 
                 # Check that USER.md contains the configured user name
                 user_content = Path("workspace/USER.md").read_text()
-                self.assertIn("TestUser", user_content,
+                self.assertIn(DEFAULT_USER_NAME, user_content,
                             "USER.md should contain the configured user name")
 
             finally:
