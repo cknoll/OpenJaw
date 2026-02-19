@@ -127,9 +127,6 @@ class TestAgentSessions(unittest.TestCase):
 
             # Create agent
             agent = Agent(self.config, session_id=None)
-
-            # TODO-AIDER: The Agent class simply stores the session_id passed to it, but it doesn't create a new session when session_id=None. The test expects that when session_id=None is passed, the Agent should create a new session and assign it to self.session_id.
-            # Create a new session_id, using _generate_session_id().
             initial_session_id = agent.session_id
 
             # Process a message

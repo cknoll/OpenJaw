@@ -7,6 +7,7 @@ from .llm import LLMClient, LLMResponse, LLMClientError
 from .prompts import PromptBuilder
 from ..config import Config
 from ..logging import get_logger
+from ..memory.session import SessionManager
 from ..tools import get_registry, ToolExecutor
 
 
@@ -15,7 +16,6 @@ class Agent:
 
     def __init__(self, config: Config, session_id: Optional[str] = None):
         self.config = config
-        self.session_id = session_id
         self.logger = get_logger()
         self.llm_client = LLMClient(config)
         self.prompt_builder = PromptBuilder()
@@ -23,6 +23,13 @@ class Agent:
         # Tool system
         self.tool_registry = get_registry()
         self.tool_executor = ToolExecutor(self.tool_registry)
+
+        # Session management
+        self.session_manager = SessionManager(config.memory.sessions_directory)
+        if session_id is None:
+            self.session_id = self.session_manager.create_session()
+        else:
+            self.session_id = session_id
 
         # In-memory conversation history
         self.conversation_history: List[Dict[str, str]] = []
@@ -99,6 +106,10 @@ class Agent:
 
             self.logger.debug(f"LLM response received: {len(response.content)} characters")
 
+            # Auto-save session if enabled
+            if self.config.memory.auto_save_sessions:
+                self.session_manager.save_session(self.session_id, self.conversation_history)
+
             return response.content
 
         except LLMClientError as e:
@@ -121,3 +132,7 @@ class Agent:
     def get_last_messages(self, count: int = 5) -> List[Dict[str, str]]:
         """Get the last N messages from conversation history."""
         return self.conversation_history[-count:] if count > 0 else []
+
+    def list_available_sessions(self) -> List[Dict[str, Any]]:
+        """List all available sessions with metadata."""
+        return self.session_manager.list_sessions()
