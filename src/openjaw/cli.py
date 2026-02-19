@@ -34,7 +34,7 @@ def main():
 
     # Session management arguments
     session_group = parser.add_mutually_exclusive_group()
-    
+
     session_group.add_argument(
         "--session",
         type=str,
@@ -94,10 +94,11 @@ def main():
 
         # Handle --list-sessions
         if args.list_sessions:
+            # AIDER-HINT: here is the local import (not on module level)
             from .memory.session import SessionManager
             session_manager = SessionManager(config.memory.sessions_directory)
             sessions = session_manager.list_sessions()
-            
+
             if not sessions:
                 print("No sessions found.")
             else:
@@ -126,7 +127,7 @@ def main():
         else:
             # Interactive mode
             logger.info("Starting interactive mode")
-            
+
             # Determine session ID to use
             session_id = None
             if args.session:

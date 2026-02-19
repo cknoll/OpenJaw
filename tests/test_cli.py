@@ -88,8 +88,8 @@ class TestCLISessionArguments(unittest.TestCase):
     @patch('src.openjaw.cli.load_config')
     @patch('src.openjaw.cli.validate_config')
     @patch('src.openjaw.cli.setup_logging')
-    @patch('src.openjaw.cli.SessionManager')
-    def test_list_sessions_command(self, mock_session_manager_class, mock_setup_logging, 
+    @patch('src.openjaw.cli.SessionManager') # TODO-AIDER: This patch fails because SessionManager is not imported on module level but inside main (see `AIDER-HINT`-comment). Please fix the test. leave the local import as is because cli.py should load really fast.
+    def test_list_sessions_command(self, mock_session_manager_class, mock_setup_logging,
                                    mock_validate_config, mock_load_config):
         """Test --list-sessions command lists available sessions."""
         # Setup mock config
