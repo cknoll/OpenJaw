@@ -46,12 +46,12 @@ class TestAgentSessions(unittest.TestCase):
              patch('src.openjaw.agent.agent.ToolExecutor'), \
              patch('src.openjaw.agent.agent.LLMClient'), \
              patch('src.openjaw.agent.agent.PromptBuilder') as mock_prompt_builder:
-            
+
             # Setup mocks
             mock_registry = MagicMock()
             mock_registry.list_tools.return_value = []
             mock_get_registry.return_value = mock_registry
-            
+
             mock_prompt_builder_instance = MagicMock()
             mock_prompt_builder_instance.build_system_prompt.return_value = "Test system prompt"
             mock_prompt_builder.return_value = mock_prompt_builder_instance
@@ -73,7 +73,7 @@ class TestAgentSessions(unittest.TestCase):
         # First create a session manually
         session_manager = SessionManager(str(self.sessions_dir))
         existing_session_id = session_manager.create_session()
-        
+
         # Add some messages to the session
         session_manager.save_session(existing_session_id, [
             {"role": "system", "content": "Test system prompt"},
@@ -84,11 +84,11 @@ class TestAgentSessions(unittest.TestCase):
              patch('src.openjaw.agent.agent.ToolExecutor'), \
              patch('src.openjaw.agent.agent.LLMClient'), \
              patch('src.openjaw.agent.agent.PromptBuilder') as mock_prompt_builder:
-            
+
             mock_registry = MagicMock()
             mock_registry.list_tools.return_value = []
             mock_get_registry.return_value = mock_registry
-            
+
             mock_prompt_builder_instance = MagicMock()
             mock_prompt_builder_instance.build_system_prompt.return_value = "Test system prompt"
             mock_prompt_builder.return_value = mock_prompt_builder_instance
@@ -105,12 +105,12 @@ class TestAgentSessions(unittest.TestCase):
              patch('src.openjaw.agent.agent.ToolExecutor'), \
              patch('src.openjaw.agent.agent.LLMClient') as mock_llm_client, \
              patch('src.openjaw.agent.agent.PromptBuilder') as mock_prompt_builder:
-            
+
             # Setup mocks
             mock_registry = MagicMock()
             mock_registry.list_tools.return_value = []
             mock_get_registry.return_value = mock_registry
-            
+
             mock_prompt_builder_instance = MagicMock()
             mock_prompt_builder_instance.build_system_prompt.return_value = "Test system prompt"
             mock_prompt_builder.return_value = mock_prompt_builder_instance
@@ -127,6 +127,9 @@ class TestAgentSessions(unittest.TestCase):
 
             # Create agent
             agent = Agent(self.config, session_id=None)
+
+            # TODO-AIDER: The Agent class simply stores the session_id passed to it, but it doesn't create a new session when session_id=None. The test expects that when session_id=None is passed, the Agent should create a new session and assign it to self.session_id.
+            # Create a new session_id, using _generate_session_id().
             initial_session_id = agent.session_id
 
             # Process a message
@@ -135,7 +138,7 @@ class TestAgentSessions(unittest.TestCase):
             # Verify session was saved with messages
             session_manager = SessionManager(str(self.sessions_dir))
             messages = session_manager.load_session(initial_session_id)
-            
+
             # Should have system prompt, user message, and assistant response
             self.assertEqual(len(messages), 3)
             self.assertEqual(messages[0]["role"], "system")
@@ -150,12 +153,12 @@ class TestAgentSessions(unittest.TestCase):
              patch('src.openjaw.agent.agent.ToolExecutor'), \
              patch('src.openjaw.agent.agent.LLMClient') as mock_llm_client, \
              patch('src.openjaw.agent.agent.PromptBuilder') as mock_prompt_builder:
-            
+
             # Setup mocks
             mock_registry = MagicMock()
             mock_registry.list_tools.return_value = []
             mock_get_registry.return_value = mock_registry
-            
+
             mock_prompt_builder_instance = MagicMock()
             mock_prompt_builder_instance.build_system_prompt.return_value = "Test system prompt"
             mock_prompt_builder.return_value = mock_prompt_builder_instance
@@ -173,9 +176,9 @@ class TestAgentSessions(unittest.TestCase):
             # Create agent and process a message
             agent = Agent(self.config, session_id=None)
             original_session_id = agent.session_id
-            
+
             asyncio.run(agent.process_message("Hello"))
-            
+
             # Verify messages exist
             self.assertEqual(agent.get_conversation_length(), 3)
 
@@ -184,7 +187,7 @@ class TestAgentSessions(unittest.TestCase):
 
             # Verify session_id is preserved
             self.assertEqual(agent.session_id, original_session_id)
-            
+
             # Verify messages were cleared (only system prompt remains)
             self.assertEqual(agent.get_conversation_length(), 1)
             self.assertEqual(agent.conversation_history[0]["role"], "system")
@@ -195,11 +198,11 @@ class TestAgentSessions(unittest.TestCase):
              patch('src.openjaw.agent.agent.ToolExecutor'), \
              patch('src.openjaw.agent.agent.LLMClient'), \
              patch('src.openjaw.agent.agent.PromptBuilder') as mock_prompt_builder:
-            
+
             mock_registry = MagicMock()
             mock_registry.list_tools.return_value = []
             mock_get_registry.return_value = mock_registry
-            
+
             mock_prompt_builder_instance = MagicMock()
             mock_prompt_builder_instance.build_system_prompt.return_value = "Test system prompt"
             mock_prompt_builder.return_value = mock_prompt_builder_instance

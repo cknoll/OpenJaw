@@ -94,7 +94,6 @@ def main():
 
         # Handle --list-sessions
         if args.list_sessions:
-            # AIDER-HINT: here is the local import (not on module level)
             from .memory.session import SessionManager
             session_manager = SessionManager(config.memory.sessions_directory)
             sessions = session_manager.list_sessions()
