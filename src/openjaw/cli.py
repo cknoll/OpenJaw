@@ -32,6 +32,28 @@ def main():
     )
     parser.add_argument("--version", action="store_true", help="Print version and exit")
 
+    # Session management arguments
+    session_group = parser.add_mutually_exclusive_group()
+    
+    session_group.add_argument(
+        "--session",
+        type=str,
+        metavar="SESSION_ID",
+        help="Resume an existing session by ID",
+    )
+
+    session_group.add_argument(
+        "--new-session",
+        action="store_true",
+        help="Force creation of a new session (ignore any auto-resume)",
+    )
+
+    parser.add_argument(
+        "--list-sessions",
+        action="store_true",
+        help="List all available sessions and exit",
+    )
+
     args = parser.parse_args()
 
     if args.version:
@@ -70,6 +92,22 @@ def main():
         logger.info("OpenJaw CLI starting")
         logger.debug(f"Arguments: {vars(args)}")
 
+        # Handle --list-sessions
+        if args.list_sessions:
+            from .memory.session import SessionManager
+            session_manager = SessionManager(config.memory.sessions_directory)
+            sessions = session_manager.list_sessions()
+            
+            if not sessions:
+                print("No sessions found.")
+            else:
+                print(f"{'Session ID':<25} {'Created':<20} {'Messages':<10}")
+                print("-" * 55)
+                for session in sessions:
+                    created = session['last_updated'][:19] if session['last_updated'] != 'unknown' else 'unknown'
+                    print(f"{session['session_id']:<25} {created:<20} {session['message_count']:<10}")
+            return
+
         if args.validate_only:
             logger.info("Configuration validation requested")
             print("Configuration is valid!")
@@ -88,7 +126,20 @@ def main():
         else:
             # Interactive mode
             logger.info("Starting interactive mode")
-            asyncio.run(core.interactive_loop(config))
+            
+            # Determine session ID to use
+            session_id = None
+            if args.session:
+                session_id = args.session
+                logger.info(f"Resuming session: {session_id}")
+            elif args.new_session:
+                session_id = None  # Explicitly new session
+                logger.info("Creating new session (forced)")
+            else:
+                # Default: create new session
+                session_id = None
+
+            asyncio.run(core.interactive_loop(config, session_id=session_id))
 
     except ConfigError as e:
         if logger:
