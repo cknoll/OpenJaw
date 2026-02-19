@@ -172,10 +172,14 @@ class TestCLISessionArguments(unittest.TestCase):
         self.assertIn("no sessions found", output.lower())
 
     @patch('src.openjaw.cli.asyncio.run')
-    @patch('src.openjaw.cli.core.interactive_loop')
+    @patch('src.openjaw.cli.core.interactive_loop', new_callable=MagicMock)  # see _async-mock-hint_
     @patch('src.openjaw.cli.load_config')
     @patch('src.openjaw.cli.validate_config')
     @patch('src.openjaw.cli.setup_logging')
+    # _async-mock-hint_: Python 3.11+ automatically uses AsyncMock when patch targets an async function
+    # (like core.interactive_loop). Here, however, that heuristic is wrong because we are not awaiting
+    # the mock—you're intercepting the call and passing the resulting coroutine to another mock that never
+    # executes it.
     def test_session_argument_passed_to_interactive_loop(self, mock_setup_logging,
                                                         mock_validate_config, mock_load_config,
                                                         mock_interactive_loop, mock_asyncio_run):
