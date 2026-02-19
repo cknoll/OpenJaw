@@ -1,13 +1,19 @@
 """
 This file is optional. It serves to configure pytest. In particular it offers the option to use the ipydex
-excepthook. This is a mechanism which opens an interactive ipython shell in the context where an exception
-occurs.
+excepthook. This is a mechanism which opens an interactive ipython shell (IPS) in the context where an
+exception occurs:
+
+a) failing test
+b) code that causes ordinary exception (e.g. DivisionByZero)
+
 
 This might be very helpful for debugging. However, as this can confuse unprepared users and als is not
-helpful e.g. during continuous intergration runs it is deactivated by default. To activate set the
+helpful e.g. during continuous integration runs it is deactivated by default. To activate IPS set the
 appropriate environment variable to "True" via `export PYTEST_IPS=True`.
 
-If you do not need this feature, you can savely delete this file.
+Note: The env var `NO_IPS_EXCEPTHOOK` is overridden by pytest (see `pytest_exception_interact` below).
+In other words: `export NO_IPS_EXCEPTHOOK=True` has no effect for the tests which are affected by this file.
+
 """
 
 import os
