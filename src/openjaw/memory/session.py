@@ -110,8 +110,8 @@ class SessionManager:
                     session_data = json.load(f)
                 
                 sessions.append({
-                    "id": session_data.get("id", session_file.stem),
-                    "created_at": session_data.get("created_at", "unknown"),
+                    "session_id": session_data.get("id", session_file.stem),
+                    "last_updated": session_data.get("created_at", "unknown"),
                     "message_count": len(session_data.get("messages", []))
                 })
             except (json.JSONDecodeError, IOError):

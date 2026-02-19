@@ -18,8 +18,7 @@ async def interactive_loop(config):
 
     # Initialize session manager and create/get session
     session_manager = SessionManager(config.memory.sessions_directory)
-    session = session_manager.create_session()
-    session_id = session.session_id
+    session_id = session_manager.create_session()
 
     print("OpenJaw AI Assistant")
     print(f"Session: {session_id}")

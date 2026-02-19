@@ -13,8 +13,9 @@ from ..tools import get_registry, ToolExecutor
 class Agent:
     """Main AI agent that handles conversation flow and LLM interactions."""
 
-    def __init__(self, config: Config):
+    def __init__(self, config: Config, session_id: Optional[str] = None):
         self.config = config
+        self.session_id = session_id
         self.logger = get_logger()
         self.llm_client = LLMClient(config)
         self.prompt_builder = PromptBuilder()
