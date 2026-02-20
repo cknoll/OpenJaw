@@ -1,4 +1,5 @@
 import unittest
+import pytest
 
 # useful for debugging
 # from ipydex import IPS, activate_ips_on_exception
@@ -14,3 +15,11 @@ class TestCore(unittest.TestCase):
     # recommendation: number your tests to achieve predictable ordering
     def test_010_core(self):
         pass
+
+
+def test_020_api_call(request):
+    """Dummy test that only runs when --allow-api-calls is provided."""
+    allow_api_calls = request.config.getoption("--allow-api-calls")
+    if not allow_api_calls:
+        pytest.skip("API calls skipped by default")
+    assert allow_api_calls is True

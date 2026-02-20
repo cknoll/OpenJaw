@@ -29,3 +29,19 @@ if os.getenv("PYTEST_IPS") == "True":
 
     def pytest_exception_interact(node, call, report):
         ipydex.ips_excepthook(call.excinfo.type, call.excinfo.value, call.excinfo.tb, leave_ut=True)
+
+
+def pytest_addoption(parser):
+    """Add custom command line options."""
+    parser.addoption(
+        "--allow-api-calls",
+        action="store_true",
+        default=False,
+        help="Allow tests that make real API calls",
+    )
+
+
+@pytest.fixture
+def allow_api_calls(request):
+    """Fixture to check if --allow-api-calls flag is set."""
+    return request.config.getoption("--allow-api-calls")
