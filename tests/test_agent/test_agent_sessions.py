@@ -103,10 +103,10 @@ class TestAgentSessions(unittest.TestCase):
         """Test that Agent auto-saves session after processing a message."""
         with patch('src.openjaw.agent.agent.get_registry') as mock_get_registry, \
              patch('src.openjaw.agent.agent.ToolExecutor'), \
-             patch('src.openjaw.agent.agent.LLMClient', new_callable=MagicMock) as mock_llm_client, \
+             patch('src.openjaw.agent.agent.LLMClient') as mock_llm_client, \
              patch('src.openjaw.agent.agent.PromptBuilder') as mock_prompt_builder:
+
             # Setup mocks
-            # also see _async-mock-hint_ for justification of new_callable=MagicMock
             mock_registry = MagicMock()
             mock_registry.list_tools.return_value = []
             mock_get_registry.return_value = mock_registry
@@ -194,11 +194,15 @@ class TestAgentSessions(unittest.TestCase):
         # patch('module.name') replaces the specified object with a MagicMock (or AsyncMock)
         # for the duration of the with block. After the block ends, the original is restored automatically.
         with patch('src.openjaw.agent.agent.get_registry') as mock_get_registry, \
-             patch('src.openjaw.agent.agent.ToolExecutor'), \
-             patch('src.openjaw.agent.agent.LLMClient'), \
-             patch('src.openjaw.agent.agent.PromptBuilder') as mock_prompt_builder:
+             patch('src.openjaw.agent.agent.ToolExecutor', new_callable=MagicMock), \
+             patch('src.openjaw.agent.agent.LLMClient', new_callable=MagicMock), \
+             patch('src.openjaw.agent.agent.PromptBuilder', new_callable=MagicMock) as mock_prompt_builder:
 
-            # also see _async-mock-hint_ for justification of new_callable=MagicMock
+            # justification of new_callable=MagicMock:
+            # Python 3.11+ automatically uses AsyncMock when patch targets an async function
+            # (like core.interactive_loop). Here, however, that heuristic is wrong because we are not
+            # awaiting the mock—you're intercepting the call and passing the resulting coroutine to
+            # another mock that never executes it. Thus we prevent this autodetection
 
             mock_registry = MagicMock()
             mock_registry.list_tools.return_value = []

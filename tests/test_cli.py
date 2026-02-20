@@ -203,7 +203,7 @@ class TestCLISessionArguments(unittest.TestCase):
         self.assertEqual(call_kwargs.get('session_id'), self.sample_session_id)
 
     @patch('src.openjaw.cli.asyncio.run')
-    @patch('src.openjaw.cli.core.interactive_loop')
+    @patch('src.openjaw.cli.core.interactive_loop', new_callable=MagicMock)  # see _async-mock-hint_
     @patch('src.openjaw.cli.load_config')
     @patch('src.openjaw.cli.validate_config')
     @patch('src.openjaw.cli.setup_logging')
