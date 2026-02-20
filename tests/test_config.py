@@ -4,16 +4,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from openjaw.config import (
-    Config, ConfigError, load_config, validate_config,
-    get_model_by_name_or_alias
-)
+from openjaw.config import Config, ConfigError, load_config, validate_config, get_model_by_name_or_alias
 
 
 def _get_example_config_dir():
     """Get the directory containing example config files."""
     # Two directories up from openjaw.core module
     import openjaw.core
+
     core_path = Path(openjaw.core.__file__).parent
     return core_path.parent.parent
 
@@ -36,14 +34,8 @@ class TestConfig(unittest.TestCase):
         secrets_content = (example_config_dir / "secrets-example.toml").read_text()
 
         # Replace example API key with test key
-        secrets_content = secrets_content.replace(
-            'api_key = "your-anthropic-api-key-here"',
-            'api_key = "test-api-key"'
-        )
-        secrets_content = secrets_content.replace(
-            'api_key = "your-openai-api-key-here"',
-            'api_key = "test-openai-key"'
-        )
+        secrets_content = secrets_content.replace('api_key = "your-anthropic-api-key-here"', 'api_key = "test-api-key"')
+        secrets_content = secrets_content.replace('api_key = "your-openai-api-key-here"', 'api_key = "test-openai-key"')
 
         self.config_path.write_text(config_content)
         self.secrets_path.write_text(secrets_content)
@@ -55,7 +47,9 @@ class TestConfig(unittest.TestCase):
         self.assertIn("anthropic", config.llm.providers)
         self.assertEqual(config.llm.providers["anthropic"].api_key, "test-api-key")
         # self.assertEqual(len(config.llm.providers["anthropic"].models), 3)  # Updated to match example config
-        self.assertEqual(config.tools.enabled, ["filesystem", "shell", "web", "memory"])  # Updated to match example config
+        self.assertEqual(
+            config.tools.enabled, ["filesystem", "shell", "web", "memory"]
+        )  # Updated to match example config
 
     def test_config_file_not_found(self):
         """Test error when config file doesn't exist."""
@@ -66,11 +60,11 @@ class TestConfig(unittest.TestCase):
 
     def test_validate_config_missing_provider(self):
         """Test validation fails when default provider doesn't exist."""
-        config_content = '''
+        config_content = """
 [llm]
 default_provider = "nonexistent"
 default_model = "some-model"
-'''
+"""
 
         self.config_path.write_text(config_content)
 
@@ -83,7 +77,7 @@ default_model = "some-model"
 
     def test_validate_config_missing_model(self):
         """Test validation fails when default model doesn't exist in provider."""
-        config_content = '''
+        config_content = """
 [llm]
 default_provider = "anthropic"
 default_model = "nonexistent-model"
@@ -93,12 +87,12 @@ base_url = "https://api.anthropic.com"
 models = [
     { name = "claude-3-5-sonnet-20241022", alias = "sonnet-3-5", max_tokens = 200000 }
 ]
-'''
+"""
 
-        secrets_content = '''
+        secrets_content = """
 [llm.providers.anthropic]
 api_key = "test-api-key"
-'''
+"""
 
         self.config_path.write_text(config_content)
         self.secrets_path.write_text(secrets_content)
@@ -120,19 +114,12 @@ api_key = "test-api-key"
 
         # Modify config to use alias as default model
         config_content = config_content.replace(
-            'default_model = "claude-3-5-sonnet-20241022"',
-            'default_model = "sonnet-3-5"'
+            'default_model = "claude-3-5-sonnet-20241022"', 'default_model = "sonnet-3-5"'
         )
 
         # Replace example API key with test key
-        secrets_content = secrets_content.replace(
-            'api_key = "your-anthropic-api-key-here"',
-            'api_key = "test-api-key"'
-        )
-        secrets_content = secrets_content.replace(
-            'api_key = "your-openai-api-key-here"',
-            'api_key = "test-openai-key"'
-        )
+        secrets_content = secrets_content.replace('api_key = "your-anthropic-api-key-here"', 'api_key = "test-api-key"')
+        secrets_content = secrets_content.replace('api_key = "your-openai-api-key-here"', 'api_key = "test-openai-key"')
 
         self.config_path.write_text(config_content)
         self.secrets_path.write_text(secrets_content)

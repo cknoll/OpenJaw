@@ -16,15 +16,12 @@ from ..logging import get_logger
         "parameters": {
             "type": "object",
             "properties": {
-                "path": {
-                    "type": "string",
-                    "description": "Directory path to list (defaults to current directory)"
-                }
+                "path": {"type": "string", "description": "Directory path to list (defaults to current directory)"}
             },
-            "required": []
+            "required": [],
         }
     },
-    category="filesystem"
+    category="filesystem",
 )
 def list_directory(path: str = ".") -> Dict[str, Any]:
     """List contents of a directory.
@@ -66,7 +63,7 @@ def list_directory(path: str = ".") -> Dict[str, Any]:
                     "size": stat_info.st_size if entry.is_file() else None,
                     "modified": stat_info.st_mtime,
                     "permissions": oct(stat_info.st_mode)[-3:],  # Last 3 digits of octal mode
-                    "hidden": entry.name.startswith(".")
+                    "hidden": entry.name.startswith("."),
                 }
 
                 entries.append(entry_info)
@@ -74,11 +71,7 @@ def list_directory(path: str = ".") -> Dict[str, Any]:
             except (OSError, PermissionError) as e:
                 # Skip entries we can't access
                 logger.warning(f"Could not access {entry.name}: {e}")
-                entries.append({
-                    "name": entry.name,
-                    "type": "unknown",
-                    "error": str(e)
-                })
+                entries.append({"name": entry.name, "type": "unknown", "error": str(e)})
 
         # Sort entries: directories first, then files, both alphabetically
         entries.sort(key=lambda x: (x["type"] != "directory", x["name"].lower()))
@@ -88,7 +81,7 @@ def list_directory(path: str = ".") -> Dict[str, Any]:
             "entries": entries,
             "total_count": len(entries),
             "directory_count": sum(1 for e in entries if e.get("type") == "directory"),
-            "file_count": sum(1 for e in entries if e.get("type") == "file")
+            "file_count": sum(1 for e in entries if e.get("type") == "file"),
         }
 
         logger.debug(f"Listed {len(entries)} entries in {dir_path}")

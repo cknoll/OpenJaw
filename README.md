@@ -3,3 +3,12 @@
 # Open Jaw 😃
 
 Experimental Python project inspired by OpenClaw. Some files where copied (and then modified) from that project.
+
+
+
+## Development
+
+recommended tooling:
+
+- `uv pip install pre-commit`
+- `pre-commit install` (This reads `.pre-commit.yaml` and installs a hook script; aim: run black)

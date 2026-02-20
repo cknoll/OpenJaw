@@ -112,7 +112,7 @@ class BootstrapManager:
             "user_notes": user_notes,
         }
 
-    def render_template(self, template_path: Path|str, target_path: Path|str, data: dict|None = None):
+    def render_template(self, template_path: Path | str, target_path: Path | str, data: dict | None = None):
         if data is None:
             data = {}
         with open(template_path, "r") as f:
@@ -148,9 +148,7 @@ class BootstrapManager:
         # Create IDENTITY.md from template
         identity_template_path = self.template_dir / "template_IDENTITY.md"
         self.render_template(
-            identity_template_path,
-            "IDENTITY.md",
-            {"ai_name": user_data["ai_name"], "ai_vibe": user_data["ai_vibe"]}
+            identity_template_path, "IDENTITY.md", {"ai_name": user_data["ai_name"], "ai_vibe": user_data["ai_vibe"]}
         )
 
         # Create USER.md from template
@@ -164,7 +162,7 @@ class BootstrapManager:
                 "user_pronouns": user_data["user_pronouns"],
                 "user_timezone": user_data["user_timezone"],
                 "user_notes": user_data["user_notes"],
-            }
+            },
         )
 
         # Copy other template files to workspace using render_template
@@ -178,9 +176,7 @@ class BootstrapManager:
 
         # Create LESSONS_LEARNED.md in memories directory
         memories_template_path = self.template_dir / "template_LESSONS_LEARNED.md"
-        self.render_template(
-            memories_template_path, "memories/LESSONS_LEARNED.md", {"ai_name": user_data["ai_name"]}
-        )
+        self.render_template(memories_template_path, "memories/LESSONS_LEARNED.md", {"ai_name": user_data["ai_name"]})
 
         print(f"\nBootstrap complete! Files created in {self.workspace_dir.absolute()}:")
         print(f"- IDENTITY.md (AI assistant: {user_data['ai_name']})")

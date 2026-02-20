@@ -7,14 +7,7 @@ from .executor import ToolExecutor, ToolResult
 from . import filesystem
 from . import shell
 
-__all__ = [
-    "ToolRegistry",
-    "ToolDefinition",
-    "get_registry",
-    "register_tool",
-    "ToolExecutor",
-    "ToolResult"
-]
+__all__ = ["ToolRegistry", "ToolDefinition", "get_registry", "register_tool", "ToolExecutor", "ToolResult"]
 
 
 # TODO: create unittests for tool-support

@@ -14,25 +14,60 @@ from ..logging import get_logger
 # TODO: Make these configurable via config.toml
 ALLOWED_COMMANDS = {
     # File operations
-    "ls", "dir", "cat", "head", "tail", "wc", "file", "stat",
+    "ls",
+    "dir",
+    "cat",
+    "head",
+    "tail",
+    "wc",
+    "file",
+    "stat",
     # Directory operations
-    "pwd", "cd", "mkdir", "rmdir",
+    "pwd",
+    "cd",
+    "mkdir",
+    "rmdir",
     # Text processing
-    "grep", "sort", "uniq", "cut", "awk", "sed",
+    "grep",
+    "sort",
+    "uniq",
+    "cut",
+    "awk",
+    "sed",
     # System info
-    "whoami", "date", "uptime", "df", "du", "ps",
+    "whoami",
+    "date",
+    "uptime",
+    "df",
+    "du",
+    "ps",
     # Network (safe read-only)
-    "ping", "curl", "wget",
+    "ping",
+    "curl",
+    "wget",
     # Git operations
     "git",
     # Python
-    "python", "python3", "pip",
+    "python",
+    "python3",
+    "pip",
 }
 
 # TODO: Add more dangerous patterns and make configurable
 FORBIDDEN_PATTERNS = {
-    "rm -rf", "sudo", "su", "chmod +x", ">/dev/", "format", "fdisk",
-    "dd if=", "mkfs", "> /etc/", "crontab", "systemctl", "service",
+    "rm -rf",
+    "sudo",
+    "su",
+    "chmod +x",
+    ">/dev/",
+    "format",
+    "fdisk",
+    "dd if=",
+    "mkfs",
+    "> /etc/",
+    "crontab",
+    "systemctl",
+    "service",
 }
 
 # TODO: Make configurable
@@ -47,21 +82,18 @@ MAX_OUTPUT_SIZE = 10000  # characters
         "parameters": {
             "type": "object",
             "properties": {
-                "command": {
-                    "type": "string",
-                    "description": "Shell command to execute (will be validated for safety)"
-                },
+                "command": {"type": "string", "description": "Shell command to execute (will be validated for safety)"},
                 "working_directory": {
                     "type": ("string", "null"),
-                    "description": "Working directory for command execution (optional, defaults to current directory)"
-                }
+                    "description": "Working directory for command execution (optional, defaults to current directory)",
+                },
             },
-            "required": ["command"]
+            "required": ["command"],
         }
     },
-    category="shell"
+    category="shell",
 )
-async def execute_shell(command: str, working_directory: str|None = ".") -> Dict[str, Any]:
+async def execute_shell(command: str, working_directory: str | None = ".") -> Dict[str, Any]:
     """Execute a shell command with safety restrictions.
 
     Args:
@@ -107,18 +139,15 @@ async def execute_shell(command: str, working_directory: str|None = ".") -> Dict
         )
 
         try:
-            stdout, stderr = await asyncio.wait_for(
-                process.communicate(),
-                timeout=MAX_EXECUTION_TIME
-            )
+            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=MAX_EXECUTION_TIME)
         except asyncio.TimeoutError:
             process.kill()
             await process.wait()
             raise subprocess.TimeoutExpired(command, MAX_EXECUTION_TIME)
 
         # Decode output
-        stdout_text = stdout.decode('utf-8', errors='replace')
-        stderr_text = stderr.decode('utf-8', errors='replace')
+        stdout_text = stdout.decode("utf-8", errors="replace")
+        stderr_text = stderr.decode("utf-8", errors="replace")
 
         # Truncate output if too large
         # TODO: Add streaming output for large results
@@ -134,7 +163,7 @@ async def execute_shell(command: str, working_directory: str|None = ".") -> Dict
             "stdout": stdout_text,
             "stderr": stderr_text,
             "success": process.returncode == 0,
-            "execution_time": None  # TODO: Track actual execution time
+            "execution_time": None,  # TODO: Track actual execution time
         }
 
         if process.returncode == 0:
@@ -185,7 +214,7 @@ def _validate_command(command: str) -> None:
         base_command = tokens[0]
 
         # Handle commands with path
-        if '/' in base_command:
+        if "/" in base_command:
             base_command = Path(base_command).name
 
         # Check if base command is allowed

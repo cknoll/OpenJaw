@@ -27,9 +27,7 @@ def main():
     parser.add_argument(
         "--non-interactive", action="store_true", help="Run bootstrap in non-interactive mode using default values"
     )
-    parser.add_argument(
-        "--no-secrets", action="store_true", help="Skip copying secrets file during bootstrap"
-    )
+    parser.add_argument("--no-secrets", action="store_true", help="Skip copying secrets file during bootstrap")
     parser.add_argument("--version", action="store_true", help="Print version and exit")
 
     # Session management arguments
@@ -95,6 +93,7 @@ def main():
         # Handle --list-sessions
         if args.list_sessions:
             from .memory.session import SessionManager
+
             session_manager = SessionManager(config.memory.sessions_directory)
             sessions = session_manager.list_sessions()
 
@@ -104,7 +103,7 @@ def main():
                 print(f"{'Session ID':<25} {'Created':<20} {'Messages':<10}")
                 print("-" * 55)
                 for session in sessions:
-                    created = session['last_updated'][:19] if session['last_updated'] != 'unknown' else 'unknown'
+                    created = session["last_updated"][:19] if session["last_updated"] != "unknown" else "unknown"
                     print(f"{session['session_id']:<25} {created:<20} {session['message_count']:<10}")
             return
 

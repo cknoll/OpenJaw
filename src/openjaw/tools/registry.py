@@ -24,8 +24,9 @@ class ToolRegistry:
         self.logger = get_logger()
         self._tools: Dict[str, ToolDefinition] = {}
 
-    def register(self, name: str, function: Callable, description: str,
-                 schema: Dict[str, Any], category: str = "general") -> None:
+    def register(
+        self, name: str, function: Callable, description: str, schema: Dict[str, Any], category: str = "general"
+    ) -> None:
         """Register a tool with the registry.
 
         Args:
@@ -46,11 +47,7 @@ class ToolRegistry:
             raise ValueError(f"Invalid schema for tool '{name}': missing 'parameters'")
 
         tool_def = ToolDefinition(
-            name=name,
-            description=description,
-            function=function,
-            schema=schema,
-            category=category
+            name=name, description=description, function=function, schema=schema, category=category
         )
 
         self._tools[name] = tool_def
@@ -73,8 +70,7 @@ class ToolRegistry:
 
     def get_tools_by_category(self, category: str) -> Dict[str, ToolDefinition]:
         """Get all tools in a specific category."""
-        return {name: tool for name, tool in self._tools.items()
-                if tool.category == category}
+        return {name: tool for name, tool in self._tools.items() if tool.category == category}
 
     def get_tool_schemas(self, provider: str = "openai") -> List[Dict[str, Any]]:
         """Get all tool schemas formatted for LLM function calling.
@@ -91,19 +87,11 @@ class ToolRegistry:
                 # Ollama expects tools wrapped in a "function" object with "type": "function"
                 schema = {
                     "type": "function",
-                    "function": {
-                        "name": tool.name,
-                        "description": tool.description,
-                        **tool.schema
-                    }
+                    "function": {"name": tool.name, "description": tool.description, **tool.schema},
                 }
             else:
                 # OpenAI/Anthropic format (direct tool definition)
-                schema = {
-                    "name": tool.name,
-                    "description": tool.description,
-                    **tool.schema
-                }
+                schema = {"name": tool.name, "description": tool.description, **tool.schema}
             schemas.append(schema)
         return schemas
 
@@ -142,8 +130,7 @@ def get_registry() -> ToolRegistry:
     return _global_registry
 
 
-def register_tool(name: str, description: str, schema: Dict[str, Any],
-                  category: str = "general"):
+def register_tool(name: str, description: str, schema: Dict[str, Any], category: str = "general"):
     """Decorator to register a function as a tool.
 
     Args:
@@ -152,7 +139,9 @@ def register_tool(name: str, description: str, schema: Dict[str, Any],
         schema: JSON schema for parameters
         category: Tool category
     """
+
     def decorator(func: Callable):
         get_registry().register(name, func, description, schema, category)
         return func
+
     return decorator

@@ -38,14 +38,16 @@ class TestAgentSessions(unittest.TestCase):
     def tearDown(self):
         """Clean up test fixtures."""
         import shutil
+
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
     def test_agent_creates_new_session_when_no_id_provided(self):
         """Test that Agent creates a new session when no session_id is provided."""
-        with patch('src.openjaw.agent.agent.get_registry') as mock_get_registry, \
-             patch('src.openjaw.agent.agent.ToolExecutor'), \
-             patch('src.openjaw.agent.agent.LLMClient'), \
-             patch('src.openjaw.agent.agent.PromptBuilder') as mock_prompt_builder:
+        with patch("src.openjaw.agent.agent.get_registry") as mock_get_registry, patch(
+            "src.openjaw.agent.agent.ToolExecutor"
+        ), patch("src.openjaw.agent.agent.LLMClient"), patch(
+            "src.openjaw.agent.agent.PromptBuilder"
+        ) as mock_prompt_builder:
 
             # Setup mocks
             mock_registry = MagicMock()
@@ -75,15 +77,16 @@ class TestAgentSessions(unittest.TestCase):
         existing_session_id = session_manager.create_session()
 
         # Add some messages to the session
-        session_manager.save_session(existing_session_id, [
-            {"role": "system", "content": "Test system prompt"},
-            {"role": "user", "content": "Hello"}
-        ])
+        session_manager.save_session(
+            existing_session_id,
+            [{"role": "system", "content": "Test system prompt"}, {"role": "user", "content": "Hello"}],
+        )
 
-        with patch('src.openjaw.agent.agent.get_registry') as mock_get_registry, \
-             patch('src.openjaw.agent.agent.ToolExecutor'), \
-             patch('src.openjaw.agent.agent.LLMClient'), \
-             patch('src.openjaw.agent.agent.PromptBuilder') as mock_prompt_builder:
+        with patch("src.openjaw.agent.agent.get_registry") as mock_get_registry, patch(
+            "src.openjaw.agent.agent.ToolExecutor"
+        ), patch("src.openjaw.agent.agent.LLMClient"), patch(
+            "src.openjaw.agent.agent.PromptBuilder"
+        ) as mock_prompt_builder:
 
             mock_registry = MagicMock()
             mock_registry.list_tools.return_value = []
@@ -101,10 +104,11 @@ class TestAgentSessions(unittest.TestCase):
 
     def test_agent_auto_saves_after_process_message(self):
         """Test that Agent auto-saves session after processing a message."""
-        with patch('src.openjaw.agent.agent.get_registry') as mock_get_registry, \
-             patch('src.openjaw.agent.agent.ToolExecutor'), \
-             patch('src.openjaw.agent.agent.LLMClient') as mock_llm_client, \
-             patch('src.openjaw.agent.agent.PromptBuilder') as mock_prompt_builder:
+        with patch("src.openjaw.agent.agent.get_registry") as mock_get_registry, patch(
+            "src.openjaw.agent.agent.ToolExecutor"
+        ), patch("src.openjaw.agent.agent.LLMClient") as mock_llm_client, patch(
+            "src.openjaw.agent.agent.PromptBuilder"
+        ) as mock_prompt_builder:
 
             # Setup mocks
             mock_registry = MagicMock()
@@ -146,10 +150,11 @@ class TestAgentSessions(unittest.TestCase):
 
     def test_clear_conversation_preserves_session(self):
         """Test that clear_conversation resets messages but keeps same session."""
-        with patch('src.openjaw.agent.agent.get_registry') as mock_get_registry, \
-             patch('src.openjaw.agent.agent.ToolExecutor'), \
-             patch('src.openjaw.agent.agent.LLMClient') as mock_llm_client, \
-             patch('src.openjaw.agent.agent.PromptBuilder') as mock_prompt_builder:
+        with patch("src.openjaw.agent.agent.get_registry") as mock_get_registry, patch(
+            "src.openjaw.agent.agent.ToolExecutor"
+        ), patch("src.openjaw.agent.agent.LLMClient") as mock_llm_client, patch(
+            "src.openjaw.agent.agent.PromptBuilder"
+        ) as mock_prompt_builder:
 
             # Setup mocks
             mock_registry = MagicMock()
@@ -193,10 +198,11 @@ class TestAgentSessions(unittest.TestCase):
         """Test that list_available_sessions delegates to SessionManager."""
         # patch('module.name') replaces the specified object with a MagicMock (or AsyncMock)
         # for the duration of the with block. After the block ends, the original is restored automatically.
-        with patch('src.openjaw.agent.agent.get_registry') as mock_get_registry, \
-             patch('src.openjaw.agent.agent.ToolExecutor', new_callable=MagicMock), \
-             patch('src.openjaw.agent.agent.LLMClient', new_callable=MagicMock), \
-             patch('src.openjaw.agent.agent.PromptBuilder', new_callable=MagicMock) as mock_prompt_builder:
+        with patch("src.openjaw.agent.agent.get_registry") as mock_get_registry, patch(
+            "src.openjaw.agent.agent.ToolExecutor", new_callable=MagicMock
+        ), patch("src.openjaw.agent.agent.LLMClient", new_callable=MagicMock), patch(
+            "src.openjaw.agent.agent.PromptBuilder", new_callable=MagicMock
+        ) as mock_prompt_builder:
 
             # justification of new_callable=MagicMock:
             # Python 3.11+ automatically uses AsyncMock when patch targets an async function
@@ -228,5 +234,5 @@ class TestAgentSessions(unittest.TestCase):
             self.assertEqual(len(sessions), 4)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

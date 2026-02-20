@@ -28,15 +28,11 @@ class TestBootstrap(unittest.TestCase):
             try:
                 # Run the bootstrap command
                 result = subprocess.run(
-                    ["openjaw", "bootstrap", "--non-interactive"],
-                    capture_output=True,
-                    text=True,
-                    timeout=30
+                    ["openjaw", "bootstrap", "--non-interactive"], capture_output=True, text=True, timeout=30
                 )
 
                 # Check that command succeeded
-                self.assertEqual(result.returncode, 0,
-                               f"Command failed with stderr: {result.stderr}")
+                self.assertEqual(result.returncode, 0, f"Command failed with stderr: {result.stderr}")
 
                 # Check that workspace directory was created
                 workspace_dir = Path("workspace")
@@ -48,7 +44,7 @@ class TestBootstrap(unittest.TestCase):
                     "workspace/IDENTITY.md",
                     "workspace/USER.md",
                     "workspace/HEARTBEAT.md",
-                    "workspace/SOUL.md"
+                    "workspace/SOUL.md",
                 ]
 
                 for file_path in expected_files:
@@ -58,8 +54,7 @@ class TestBootstrap(unittest.TestCase):
 
                     # Check that files are not empty
                     content = path.read_text()
-                    self.assertGreater(len(content.strip()), 0,
-                                     f"{file_path} should not be empty")
+                    self.assertGreater(len(content.strip()), 0, f"{file_path} should not be empty")
 
                 # Check that memories directory was created
                 memories_dir = Path("workspace/memories")
@@ -68,13 +63,11 @@ class TestBootstrap(unittest.TestCase):
 
                 # Check that IDENTITY.md contains the configured AI name
                 identity_content = Path("workspace/IDENTITY.md").read_text()
-                self.assertIn(DEFAULT_AI_NAME, identity_content,
-                            "IDENTITY.md should contain the configured AI name")
+                self.assertIn(DEFAULT_AI_NAME, identity_content, "IDENTITY.md should contain the configured AI name")
 
                 # Check that USER.md contains the configured user name
                 user_content = Path("workspace/USER.md").read_text()
-                self.assertIn(DEFAULT_USER_NAME, user_content,
-                            "USER.md should contain the configured user name")
+                self.assertIn(DEFAULT_USER_NAME, user_content, "USER.md should contain the configured user name")
 
             finally:
                 # Always restore original working directory

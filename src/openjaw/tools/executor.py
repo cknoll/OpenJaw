@@ -39,6 +39,7 @@ class ToolExecutor:
             ToolResult with execution outcome
         """
         import time
+
         start_time = time.time()
 
         self.logger.debug(f"Executing tool: {tool_name} with args: {arguments}")
@@ -53,7 +54,7 @@ class ToolExecutor:
                 result=None,
                 error=error_msg,
                 tool_name=tool_name,
-                execution_time=time.time() - start_time
+                execution_time=time.time() - start_time,
             )
 
         try:
@@ -66,7 +67,7 @@ class ToolExecutor:
                     result=None,
                     error=f"Invalid arguments: {validation_error}",
                     tool_name=tool_name,
-                    execution_time=time.time() - start_time
+                    execution_time=time.time() - start_time,
                 )
 
             # Execute the tool function
@@ -78,12 +79,7 @@ class ToolExecutor:
             execution_time = time.time() - start_time
             self.logger.debug(f"Tool {tool_name} executed successfully in {execution_time:.3f}s")
 
-            return ToolResult(
-                success=True,
-                result=result,
-                tool_name=tool_name,
-                execution_time=execution_time
-            )
+            return ToolResult(success=True, result=result, tool_name=tool_name, execution_time=execution_time)
 
         except Exception as e:
             execution_time = time.time() - start_time
@@ -91,11 +87,7 @@ class ToolExecutor:
             self.logger.error(f"Error executing {tool_name}: {error_msg}")
 
             return ToolResult(
-                success=False,
-                result=None,
-                error=error_msg,
-                tool_name=tool_name,
-                execution_time=execution_time
+                success=False, result=None, error=error_msg, tool_name=tool_name, execution_time=execution_time
             )
 
     def _validate_arguments(self, arguments: Dict[str, Any], schema: Dict[str, Any]) -> Optional[str]:
@@ -138,7 +130,7 @@ class ToolExecutor:
             "number": (int, float),
             "boolean": bool,
             "array": list,
-            "object": dict
+            "object": dict,
         }
 
         expected_python_type = type_mapping.get(expected_type)
