@@ -314,7 +314,7 @@ tests/
 ```
 
 ### Mock Strategy for LLM Calls
-- **No Real API Calls**: All LLM interactions mocked
+- **Limit Real API Calls**: All LLM interactions mocked unless explicitly allowed via env var or command line
 - **Response Templates**: Pre-defined mock responses for different scenarios
 - **Tool Call Mocking**: Mock responses that include tool calls
 - **Error Scenarios**: Mock rate limits, API errors, malformed responses
@@ -327,8 +327,11 @@ tests/
 
 ### Running Tests
 ```bash
-# All tests
+# All tests (except those with external api calls)
 pytest
+
+# All tests (including those with external api calls)
+pytest --allow-api-calls
 
 # Specific test categories
 pytest tests/test_tools/
