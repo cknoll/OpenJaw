@@ -238,45 +238,28 @@ async def _process_agent_messages(
                         inbox = hub.get_inbox_manager(agent_name)
                         inbox.mark_as_read(msg.id)
 
+                        adapter = agents[agent_name]
+
+                        # Show thinking indicator
+                        print(f"\n🤔 [{agent_name}] Thinking...")
+
+                        # Process message and get LLM response
+                        response = await adapter.process_message_and_get_response([msg])
+
+                        # Display the response
+                        print(f"\n[▶ {agent_name}]")
+                        print(f"{response}")
+
+                        # Ask for human confirmation in default mode
                         if messaging_mode == "default":
-                            response = input("Respond? [Y/n]: ").strip().lower()
-                            if response == "n":
-                                print("Exiting multi-agent mode.")
-                                return
-
-                            user_response = input("Your response: ").strip()
-                            if user_response:
-                                for other_agent in agent_names:
-                                    if other_agent != agent_name:
-                                        await hub.send_message(
-                                            from_agent=agent_name,
-                                            to_agent=other_agent,
-                                            content=user_response,
-                                            sender_id=agent_name,
-                                        )
-                                print(f"✓ Response sent to other agents\n")
-                        else:
-                            adapter = agents[agent_name]
-
-                            # Show thinking indicator
-                            print(f"\n🤔 [{agent_name}] Thinking...")
-
-                            # Process message and get LLM response
-                            response = await adapter.process_message_and_get_response([msg])
-
-                            # Display the response
-                            print(f"\n[▶ {agent_name}]")
-                            print(f"{response}")
-
-                            # Ask for human confirmation
                             confirm = input("Confirm? [Y/n]: ").strip().lower()
                             if confirm == "n":
                                 print("Message rejected. Exiting.")
                                 return
 
-                            # Send response to other agents
-                            await adapter.send_response(hub, response)
-                            print(f"✓ Response sent to other agents\n")
+                        # Send response to other agents
+                        await adapter.send_response(hub, response)
+                        print(f"✓ Response sent to other agents\n")
 
             await asyncio.sleep(polling_interval)
 

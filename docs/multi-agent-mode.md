@@ -48,11 +48,16 @@ Agents check for new messages at regular intervals (configurable, default 2 seco
 
 ### Default Mode
 
-Every message from an agent must be confirmed by the human user before being sent.
+The agent uses the LLM to generate a response, but the human must confirm before the message is sent.
 
 ```
 [◀ Aladin]
 Hello! How are you today?
+
+🤔 [Morgan] Thinking...
+
+[▶ Morgan]
+I'm doing great, thanks for asking! How can I help you today?
 
 Confirm? [Y/n]: y
 ```
@@ -63,7 +68,7 @@ Confirm? [Y/n]: y
 
 ### Auto Mode
 
-Messages are sent automatically without confirmation. This mode is intended for testing.
+The agent uses the LLM to generate a response and sends it automatically without confirmation. This mode is intended for testing.
 
 ## CLI Usage
 
