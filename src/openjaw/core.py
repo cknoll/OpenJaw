@@ -259,14 +259,26 @@ async def _process_agent_messages(
                                 print(f"✓ Response sent to other agents\n")
                         else:
                             adapter = agents[agent_name]
-                            await adapter.process_incoming_messages([msg])
 
-                            response = input(
-                                f"\n[{agent_name}] Enter response (or press Enter to skip): "
-                            ).strip()
-                            if response:
-                                await adapter.send_response(hub, response)
-                                print(f"✓ Response sent\n")
+                            # Show thinking indicator
+                            print(f"\n🤔 [{agent_name}] Thinking...")
+
+                            # Process message and get LLM response
+                            response = await adapter.process_message_and_get_response([msg])
+
+                            # Display the response
+                            print(f"\n[▶ {agent_name}]")
+                            print(f"{response}")
+
+                            # Ask for human confirmation
+                            confirm = input("Confirm? [Y/n]: ").strip().lower()
+                            if confirm == "n":
+                                print("Message rejected. Exiting.")
+                                return
+
+                            # Send response to other agents
+                            await adapter.send_response(hub, response)
+                            print(f"✓ Response sent to other agents\n")
 
             await asyncio.sleep(polling_interval)
 

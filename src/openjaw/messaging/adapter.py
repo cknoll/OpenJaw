@@ -33,6 +33,27 @@ class AgentAdapter:
                 "content": f"[Message from {message.sender_name}]: {message.content}"
             })
 
+    async def process_message_and_get_response(self, messages: List[AgentMessage]) -> str:
+        """Process incoming messages and get LLM response.
+
+        Args:
+            messages: List of incoming messages
+
+        Returns:
+            LLM-generated response string
+        """
+        # Process incoming messages (add to conversation history)
+        await self.process_incoming_messages(messages)
+
+        # Get tool schemas for the agent
+        from ..tools.registry import get_registry
+        registry = get_registry()
+        tools = registry.get_tool_schemas(provider="openai")
+
+        # Call the LLM to generate a response
+        response = await self.chat(messages=self.agent.conversation_history, tools=tools)
+        return response
+
     async def send_response(self, hub: MessageHub, content: str) -> None:
         """Send a response to other agents."""
         # Get other agents
