@@ -143,9 +143,7 @@ def _create_message_hub(workspace_paths: list[Path], agent_names: list[str]) -> 
     return MessageHub(workspaces=workspace_paths, agent_names=agent_names)
 
 
-def _create_agent_adapters(
-    config, workspace_paths: list[Path], agent_names: list[str]
-) -> dict[str, AgentAdapter]:
+def _create_agent_adapters(config, workspace_paths: list[Path], agent_names: list[str]) -> dict[str, AgentAdapter]:
     """Create agent adapters for each workspace.
 
     Args:
@@ -313,12 +311,8 @@ async def multi_agent_loop(config, workspaces: list[str], initial_message: str =
     agents = _create_agent_adapters(config, workspace_paths, agent_names)
 
     if initial_message:
-        sent = await _send_initial_message(
-            hub, agent_names, initial_message, config.messaging.mode
-        )
+        sent = await _send_initial_message(hub, agent_names, initial_message, config.messaging.mode)
         if not sent:
             return
 
-    await _process_agent_messages(
-        hub, agents, agent_names, config.messaging.mode, config.messaging.polling_interval
-    )
+    await _process_agent_messages(hub, agents, agent_names, config.messaging.mode, config.messaging.polling_interval)

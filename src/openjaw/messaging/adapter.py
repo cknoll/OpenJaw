@@ -28,10 +28,9 @@ class AgentAdapter:
         """Process incoming messages from other agents."""
         for message in messages:
             # Mark message as read
-            self.agent.conversation_history.append({
-                "role": "user",
-                "content": f"[Message from {message.sender_name}]: {message.content}"
-            })
+            self.agent.conversation_history.append(
+                {"role": "user", "content": f"[Message from {message.sender_name}]: {message.content}"}
+            )
 
     async def process_message_and_get_response(self, messages: List[AgentMessage]) -> str:
         """Process incoming messages and get LLM response.
@@ -47,6 +46,7 @@ class AgentAdapter:
 
         # Get tool schemas for the agent
         from ..tools.registry import get_registry
+
         registry = get_registry()
         tools = registry.get_tool_schemas(provider="openai")
 

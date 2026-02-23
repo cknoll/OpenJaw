@@ -31,9 +31,7 @@ class MessageHub:
             return []
         return inbox.get_unread_messages()
 
-    async def send_message(
-        self, from_agent: str, to_agent: str, content: str, sender_id: str
-    ) -> None:
+    async def send_message(self, from_agent: str, to_agent: str, content: str, sender_id: str) -> None:
         """Send a message to a specific agent."""
         inbox = self.inbox_managers.get(to_agent)
         if inbox is None:
