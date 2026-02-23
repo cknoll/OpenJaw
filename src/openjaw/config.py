@@ -75,6 +75,17 @@ class LoggingConfig:
 
 
 @dataclass
+class MessagingConfig:
+    """Messaging configuration for multi-agent mode."""
+
+    # TODO: This should also be represented in config-example.toml
+
+    enabled: bool = False
+    mode: str = "default"  # "default" or "auto"
+    polling_interval: float = 2.0
+
+
+@dataclass
 class BootstrapConfig:
     """Bootstrap configuration."""
 
@@ -95,6 +106,7 @@ class Config:
     memory: MemoryConfig = field(default_factory=MemoryConfig)
     logging: LoggingConfig = field(default_factory=LoggingConfig)
     bootstrap: BootstrapConfig = field(default_factory=BootstrapConfig)
+    messaging: MessagingConfig = field(default_factory=MessagingConfig)
 
     # hardcoded flag to prevent exceptions from being caught (simplifies debugging)
     DEVMODE = True
@@ -251,8 +263,21 @@ def _create_config(data: Dict[str, Any]) -> Config:
         user_notes=bootstrap_data.get("user_notes", "Just met during bootstrap."),
     )
 
+    # Parse messaging config
+    messaging_data = data.get("messaging", {})
+    messaging_config = MessagingConfig(
+        enabled=messaging_data.get("enabled", False),
+        mode=messaging_data.get("mode", "default"),
+        polling_interval=messaging_data.get("polling_interval", 2.0),
+    )
+
     return Config(
-        llm=llm_config, tools=tools_config, memory=memory_config, logging=logging_config, bootstrap=bootstrap_config
+        llm=llm_config,
+        tools=tools_config,
+        memory=memory_config,
+        logging=logging_config,
+        bootstrap=bootstrap_config,
+        messaging=messaging_config,
     )
 
 

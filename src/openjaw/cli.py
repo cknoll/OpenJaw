@@ -30,6 +30,34 @@ def main():
     parser.add_argument("--no-secrets", action="store_true", help="Skip copying secrets file during bootstrap")
     parser.add_argument("--version", action="store_true", help="Print version and exit")
 
+    # Multi-agent mode arguments
+    parser.add_argument(
+        "--multi-agent",
+        action="store_true",
+        help="Enable multi-agent communication mode",
+    )
+    parser.add_argument(
+        "-w",
+        "--workspace",
+        action="append",
+        metavar="PATH",
+        help="Workspace directory for an agent (can be specified multiple times)",
+    )
+    parser.add_argument(
+        "-i",
+        "--initial-message",
+        type=str,
+        metavar="MESSAGE",
+        help="Initial message to send from the first agent",
+    )
+    parser.add_argument(
+        "--messaging-mode",
+        type=str,
+        choices=["default", "auto"],
+        default="default",
+        help="Messaging mode: 'default' (with confirmation) or 'auto' (without). Default: default",
+    )
+
     # Session management arguments
     session_group = parser.add_mutually_exclusive_group()
 
@@ -110,6 +138,26 @@ def main():
         if args.validate_only:
             logger.info("Configuration validation requested")
             print("Configuration is valid!")
+            return
+
+        # Handle multi-agent mode
+        if args.multi_agent:
+            if not args.workspace or len(args.workspace) < 2:
+                print("Error: Multi-agent mode requires at least 2 workspaces (-w)")
+                sys.exit(1)
+
+            logger.info("Starting multi-agent mode")
+            # Override messaging config with CLI arguments
+            config.messaging.enabled = True
+            config.messaging.mode = args.messaging_mode
+
+            asyncio.run(
+                core.multi_agent_loop(
+                    config=config,
+                    workspaces=args.workspace,
+                    initial_message=args.initial_message,
+                )
+            )
             return
 
         if args.cmd:
