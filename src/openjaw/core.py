@@ -13,13 +13,23 @@ from .memory.session import SessionManager
 from .messaging import MessageHub, AgentAdapter
 
 
-async def interactive_loop(config):
-    """Run the interactive conversation loop."""
+async def interactive_loop(config, session_id=None):
+    """Run the interactive conversation loop.
+
+    Args:
+        config: Configuration object
+        session_id: Optional session ID to resume an existing session
+    """
     logger = get_logger()
 
     # Initialize session manager and create/get session
     session_manager = SessionManager(config.memory.sessions_directory)
-    session_id = session_manager.create_session()
+    if session_id:
+        # Resume existing session
+        logger.info(f"Resuming session: {session_id}")
+    else:
+        # Create new session
+        session_id = session_manager.create_session()
 
     print("OpenJaw AI Assistant")
     print(f"Session: {session_id}")
