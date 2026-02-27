@@ -79,12 +79,12 @@ class TestCLISessionArguments(unittest.TestCase):
 
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
+    def _mock_config(self):
+        pass
+
+    # TODO-AIDER: move all config-related mocking to `_mock_config`
     @patch("src.openjaw.cli.load_config")
-    @patch("src.openjaw.cli.validate_config")
-    @patch("src.openjaw.cli.setup_logging")
-    def test_060_session_argument_does_not_raise_typeerror(
-        self, mock_setup_logging, mock_validate_config, mock_load_config
-    ):
+    def test_060_session_argument_does_not_raise_typeerror(self, mock_load_config):
         """Test --session argument does not raise TypeError about session_id.
 
         This test verifies that passing --session to the CLI does not cause:
