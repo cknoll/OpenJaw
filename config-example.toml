@@ -4,7 +4,9 @@
 # Default LLM provider to use
 [llm]
 default_provider = "openrouter"
-default_model = "qwen/qwen-2.5-7b-instruct"
+default_model = "openai/gpt-oss-120b:free"
+# default_model = "qwen/qwen-2.5-7b-instruct"
+# default_model = "minimax/minimax-m2.5"
 # default_provider = "ollama"
 # default_model = "qwen2.5:7b-instruct-q4_K_M"
 
@@ -38,6 +40,8 @@ models = [
 base_url = "https://openrouter.ai/api"
 models = [
     { name = "qwen/qwen-2.5-7b-instruct", alias = "qwen7b", max_tokens = 32768 },
+    { name = "minimax/minimax-m2.5", alias = "minimax2.5", max_tokens = 120000 },
+    { name = "openai/gpt-oss-120b:free", alias = "gpt-oss-free", max_tokens = 120000 },
 ]
 
 # Tool Configuration
