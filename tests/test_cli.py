@@ -80,19 +80,19 @@ class TestCLISessionArguments(unittest.TestCase):
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
     def _mock_config(self):
-        """Create a mock config for testing."""
+        """Create a config for testing by loading from config-example.toml and overriding values."""
 
-        # TODO-AIDER: instead of mocking the config, load the config file from config-example.toml
-        mock_config = MagicMock()
-        mock_config.logging.level = "INFO"
-        mock_config.logging.max_file_size = int(100e3)
-        mock_config.backup_count = 5
+        # Load actual config from config-example.toml
+        from src.openjaw.config import load_config, validate_config
 
-        # TODO-AIDER: nevertheless use these values
-        mock_config.memory.sessions_directory = str(self.sessions_dir)
-        mock_config.logging.directory = str(Path(self.temp_dir) / "logs")
-        mock_config.DEVMODE = False
-        return mock_config
+        config = load_config("config-example.toml", "secrets-example.toml", allow_fallback=True)
+        validate_config(config)
+
+        # Override specific values for testing
+        config.memory.sessions_directory = str(self.sessions_dir)
+        config.logging.directory = str(Path(self.temp_dir) / "logs")
+        config.DEVMODE = False
+        return config
 
     @patch("src.openjaw.cli.load_config")
     @patch("src.openjaw.cli.validate_config")
