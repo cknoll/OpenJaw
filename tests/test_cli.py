@@ -106,12 +106,11 @@ class TestCLISessionArguments(unittest.TestCase):
         # Set up CLI args with session
         sys.argv = ["openjaw", "--session", self.sample_session_id]
 
-        try:
-            main()
-            # TODO-AIDER: The above call starts an interactive session via the following line from cli.py:
-            # asyncio.run(core.interactive_loop(config, session_id=session_id))
-            # after starting it the string "/quit" should be sent to the stdin of the interactive loop.
-        except TypeError as e:
+        # Provide "/quit" to stdin to exit the interactive loop
+        with patch("sys.stdin", new_callable=lambda: StringIO("/quit\n")):
+            try:
+                main()
+            except TypeError as e:
             if "session_id" in str(e):
                 self.fail(f"interactive_loop() should accept session_id keyword argument: {e}")
             raise
