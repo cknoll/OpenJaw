@@ -41,7 +41,7 @@ class TestAgentSessions(unittest.TestCase):
 
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
-    def test_agent_creates_new_session_when_no_id_provided(self):
+    def test_010_agent_creates_new_session_when_no_id_provided(self):
         """Test that Agent creates a new session when no session_id is provided."""
         with patch("src.openjaw.agent.agent.get_registry") as mock_get_registry, patch(
             "src.openjaw.agent.agent.ToolExecutor"
@@ -70,7 +70,7 @@ class TestAgentSessions(unittest.TestCase):
             session_path = session_manager.get_session_path(agent.session_id)
             self.assertTrue(session_path.exists())
 
-    def test_agent_uses_provided_session_id(self):
+    def test_020_agent_uses_provided_session_id(self):
         """Test that Agent uses provided session_id."""
         # First create a session manually
         session_manager = SessionManager(str(self.sessions_dir))
@@ -102,7 +102,7 @@ class TestAgentSessions(unittest.TestCase):
             # Verify the session_id was used
             self.assertEqual(agent.session_id, existing_session_id)
 
-    def test_agent_auto_saves_after_process_message(self):
+    def test_030_agent_auto_saves_after_process_message(self):
         """Test that Agent auto-saves session after processing a message."""
         with patch("src.openjaw.agent.agent.get_registry") as mock_get_registry, patch(
             "src.openjaw.agent.agent.ToolExecutor"
@@ -148,7 +148,7 @@ class TestAgentSessions(unittest.TestCase):
             self.assertEqual(messages[2]["role"], "assistant")
             self.assertEqual(messages[2]["content"], "Test response")
 
-    def test_clear_conversation_preserves_session(self):
+    def test_040_clear_conversation_preserves_session(self):
         """Test that clear_conversation resets messages but keeps same session."""
         with patch("src.openjaw.agent.agent.get_registry") as mock_get_registry, patch(
             "src.openjaw.agent.agent.ToolExecutor"
@@ -194,7 +194,7 @@ class TestAgentSessions(unittest.TestCase):
             self.assertEqual(agent.get_conversation_length(), 1)
             self.assertEqual(agent.conversation_history[0]["role"], "system")
 
-    def test_list_available_sessions_delegates_to_session_manager(self):
+    def test_050_list_available_sessions_delegates_to_session_manager(self):
         """Test that list_available_sessions delegates to SessionManager."""
         # patch('module.name') replaces the specified object with a MagicMock (or AsyncMock)
         # for the duration of the with block. After the block ends, the original is restored automatically.

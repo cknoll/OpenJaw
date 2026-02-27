@@ -26,7 +26,7 @@ class TestCLI(unittest.TestCase):
         """Clean up after tests."""
         sys.argv = self.original_argv
 
-    def test_debug_flag_logs_debug_message(self):
+    def test_010_debug_flag_logs_debug_message(self):
         """Test that --debug flag produces debug message with timestamp via actual CLI call."""
         import subprocess
         import re
@@ -83,7 +83,7 @@ class TestCLISessionArguments(unittest.TestCase):
     @patch("src.openjaw.cli.validate_config")
     @patch("src.openjaw.cli.setup_logging")
     @patch("src.openjaw.memory.session.SessionManager")
-    def test_list_sessions_command(
+    def test_020_list_sessions_command(
         self, mock_session_manager_class, mock_setup_logging, mock_validate_config, mock_load_config
     ):
         """Test --list-sessions command lists available sessions."""
@@ -127,7 +127,7 @@ class TestCLISessionArguments(unittest.TestCase):
     @patch("src.openjaw.cli.validate_config")
     @patch("src.openjaw.cli.setup_logging")
     @patch("src.openjaw.memory.session.SessionManager")
-    def test_list_sessions_empty_directory(
+    def test_030_list_sessions_empty_directory(
         self, mock_session_manager_class, mock_setup_logging, mock_validate_config, mock_load_config
     ):
         """Test --list-sessions with no sessions shows appropriate message."""
@@ -172,7 +172,7 @@ class TestCLISessionArguments(unittest.TestCase):
     # (like core.interactive_loop). Here, however, that heuristic is wrong because we are not awaiting
     # the mock—you're intercepting the call and passing the resulting coroutine to another mock that never
     # executes it.
-    def test_session_argument_passed_to_interactive_loop(
+    def test_040_session_argument_passed_to_interactive_loop(
         self, mock_setup_logging, mock_validate_config, mock_load_config, mock_interactive_loop, mock_asyncio_run
     ):
         """Test --session argument is passed to interactive_loop."""
@@ -199,7 +199,7 @@ class TestCLISessionArguments(unittest.TestCase):
     @patch("src.openjaw.cli.load_config")
     @patch("src.openjaw.cli.validate_config")
     @patch("src.openjaw.cli.setup_logging")
-    def test_new_session_argument_creates_new_session(
+    def test_050_new_session_argument_creates_new_session(
         self, mock_setup_logging, mock_validate_config, mock_load_config, mock_interactive_loop, mock_asyncio_run
     ):
         """Test --new-session forces creation of new session."""

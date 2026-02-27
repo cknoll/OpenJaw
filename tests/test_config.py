@@ -25,7 +25,7 @@ class TestConfig(unittest.TestCase):
         self.config_path = Path(self.temp_dir) / "config.toml"
         self.secrets_path = Path(self.temp_dir) / "secrets.toml"
 
-    def test_load_basic_config(self):
+    def test_010_load_basic_config(self):
         """Test loading a basic configuration."""
         example_config_dir = _get_example_config_dir()
 
@@ -51,14 +51,14 @@ class TestConfig(unittest.TestCase):
             config.tools.enabled, ["filesystem", "shell", "web", "memory"]
         )  # Updated to match example config
 
-    def test_config_file_not_found(self):
+    def test_020_config_file_not_found(self):
         """Test error when config file doesn't exist."""
         with self.assertRaises(ConfigError) as cm:
             load_config("nonexistent.toml")
 
         self.assertIn("Configuration file not found", str(cm.exception))
 
-    def test_validate_config_missing_provider(self):
+    def test_030_validate_config_missing_provider(self):
         """Test validation fails when default provider doesn't exist."""
         config_content = """
 [llm]
@@ -75,7 +75,7 @@ default_model = "some-model"
 
         self.assertIn("Default provider 'nonexistent' not found", str(cm.exception))
 
-    def test_validate_config_missing_model(self):
+    def test_040_validate_config_missing_model(self):
         """Test validation fails when default model doesn't exist in provider."""
         config_content = """
 [llm]
@@ -104,7 +104,7 @@ api_key = "test-api-key"
 
         self.assertIn("Default model 'nonexistent-model' not found", str(cm.exception))
 
-    def test_get_model_by_alias(self):
+    def test_050_get_model_by_alias(self):
         """Test getting model by alias."""
         example_config_dir = _get_example_config_dir()
 

@@ -16,7 +16,7 @@ DEFAULT_USER_NAME = "User"
 class TestBootstrap(unittest.TestCase):
     """Test bootstrap functionality."""
 
-    def test_bootstrap_non_interactive_system_call(self):
+    def test_010_bootstrap_non_interactive_system_call(self):
         """Test that 'openjaw bootstrap --non-interactive' creates expected files."""
         with tempfile.TemporaryDirectory() as temp_dir:
             # Change to temporary directory
