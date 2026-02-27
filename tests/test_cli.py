@@ -95,6 +95,8 @@ class TestCLISessionArguments(unittest.TestCase):
         This test verifies that passing --session to the CLI does not cause:
         TypeError: interactive_loop() got an unexpected keyword argument 'session_id'
         """
+
+        # TODO-AIDER: also move the following two lines and the patch-decorator-functionality to `_mock_config()`
         mock_config = self._mock_config()
         mock_load_config.return_value = mock_config
 
