@@ -79,7 +79,7 @@ class TestCLISessionArguments(unittest.TestCase):
 
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
-    def _mock_config(self):
+    def _load_config(self):
         """Create a config for testing by loading from config-example.toml and overriding values."""
 
         # Load actual config from config-example.toml
@@ -94,22 +94,23 @@ class TestCLISessionArguments(unittest.TestCase):
         config.DEVMODE = False
         return config
 
-    @patch("src.openjaw.cli.load_config")
-    @patch("src.openjaw.cli.validate_config")
-    def test_060_session_argument_does_not_raise_typeerror(self, mock_validate_config, mock_load_config):
+    def test_060_session_argument_does_not_raise_typeerror(self):
         """Test --session argument does not raise TypeError about session_id.
 
         This test verifies that passing --session to the CLI does not cause:
         TypeError: interactive_loop() got an unexpected keyword argument 'session_id'
         """
 
-        mock_load_config.return_value = self._mock_config()
+        self._load_config()
 
         # Set up CLI args with session
         sys.argv = ["openjaw", "--session", self.sample_session_id]
 
         try:
             main()
+            # TODO-AIDER: The above call starts an interactive session via the following line from cli.py:
+            # asyncio.run(core.interactive_loop(config, session_id=session_id))
+            # after starting it the string "/quit" should be sent to the stdin of the interactive loop.
         except TypeError as e:
             if "session_id" in str(e):
                 self.fail(f"interactive_loop() should accept session_id keyword argument: {e}")
@@ -126,7 +127,7 @@ class TestCLISessionArguments(unittest.TestCase):
         self, mock_session_manager_class, mock_setup_logging, mock_validate_config, mock_load_config
     ):
         """Test --list-sessions command lists available sessions."""
-        mock_config = self._mock_config()
+        mock_config = self._load_config()
         mock_load_config.return_value = mock_config
 
         # Setup mock SessionManager
@@ -165,7 +166,7 @@ class TestCLISessionArguments(unittest.TestCase):
         self, mock_session_manager_class, mock_setup_logging, mock_validate_config, mock_load_config
     ):
         """Test --list-sessions with no sessions shows appropriate message."""
-        mock_config = self._mock_config()
+        mock_config = self._load_config()
         mock_load_config.return_value = mock_config
 
         # Setup mock SessionManager with empty list
@@ -205,7 +206,7 @@ class TestCLISessionArguments(unittest.TestCase):
         self, mock_setup_logging, mock_validate_config, mock_load_config, mock_interactive_loop, mock_asyncio_run
     ):
         """Test --session argument is passed to interactive_loop."""
-        mock_config = self._mock_config()
+        mock_config = self._load_config()
         mock_load_config.return_value = mock_config
 
         # Set up CLI args with session
@@ -227,7 +228,7 @@ class TestCLISessionArguments(unittest.TestCase):
         self, mock_setup_logging, mock_validate_config, mock_load_config, mock_interactive_loop, mock_asyncio_run
     ):
         """Test --new-session forces creation of new session."""
-        mock_config = self._mock_config()
+        mock_config = self._load_config()
         mock_load_config.return_value = mock_config
 
         # Set up CLI args with --new-session
