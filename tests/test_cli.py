@@ -107,10 +107,10 @@ class TestCLISessionArguments(unittest.TestCase):
         sys.argv = ["openjaw", "--session", self.sample_session_id]
 
         # Provide "/quit" to stdin to exit the interactive loop
-        with patch("sys.stdin", new_callable=lambda: StringIO("/quit\n")):
-            try:
+        try:
+            with patch("sys.stdin", new_callable=lambda: StringIO("/quit\n")):
                 main()
-            except TypeError as e:
+        except TypeError as e:
             if "session_id" in str(e):
                 self.fail(f"interactive_loop() should accept session_id keyword argument: {e}")
             raise
