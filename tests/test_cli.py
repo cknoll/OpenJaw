@@ -85,7 +85,8 @@ class TestCLISessionArguments(unittest.TestCase):
         # Load actual config from config-example.toml
         from src.openjaw.config import load_config, validate_config
 
-        config = load_config("config-example.toml", "secrets-example.toml", allow_fallback=True)
+        # load example config by using the fallback option
+        config = load_config(config_path=None, secrets_path=None, allow_fallback=True)
         validate_config(config)
 
         # Override specific values for testing

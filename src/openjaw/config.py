@@ -134,13 +134,20 @@ def load_config(
     Raises:
         ConfigError: If configuration is invalid or files cannot be loaded
     """
-    config_file = Path(config_path)
-    secrets_file = Path(secrets_path)
+    if config_path is None:
+        config_file = None
+    else:
+        config_file = Path(config_path)
+
+    if secrets_path is None:
+        secrets_file = None
+    else:
+        secrets_file = Path(secrets_path)
 
     fallback_base_dir = Path(__file__).parent.parent.parent
 
     # Load main config
-    if not config_file.exists():
+    if config_file is None or not config_file.exists():
         if allow_fallback:
             # Fall back to example config file
             config_file = fallback_base_dir / "config-example.toml"
@@ -161,7 +168,7 @@ def load_config(
 
     # Load secrets if available
     secrets_data = {}
-    if secrets_file.exists():
+    if secrets_file is not None and secrets_file.exists():
         try:
             with open(secrets_file, "rb") as f:
                 secrets_data = tomllib.load(f)
