@@ -82,6 +82,40 @@ class TestCLISessionArguments(unittest.TestCase):
     @patch("src.openjaw.cli.load_config")
     @patch("src.openjaw.cli.validate_config")
     @patch("src.openjaw.cli.setup_logging")
+    def test_060_session_argument_does_not_raise_typeerror(
+        self, mock_setup_logging, mock_validate_config, mock_load_config
+    ):
+        """Test --session argument does not raise TypeError about session_id.
+
+        This test verifies that passing --session to the CLI does not cause:
+        TypeError: interactive_loop() got an unexpected keyword argument 'session_id'
+        """
+        # Setup mock config
+        mock_config = MagicMock()
+        mock_config.memory.sessions_directory = str(self.sessions_dir)
+        mock_config.logging.level = "INFO"
+        mock_config.logging.directory = str(Path(self.temp_dir) / "logs")
+        mock_config.DEVMODE = False
+        mock_load_config.return_value = mock_config
+
+        # Set up CLI args with session
+        sys.argv = ["openjaw", "--session", self.sample_session_id]
+
+        # This should NOT raise TypeError about session_id
+        # Currently it does, so this test will fail until the bug is fixed
+        try:
+            main()
+        except TypeError as e:
+            if "session_id" in str(e):
+                self.fail(f"interactive_loop() should accept session_id keyword argument: {e}")
+            raise
+        except SystemExit:
+            # SystemExit is ok - it means the CLI ran without TypeError
+            pass
+
+    @patch("src.openjaw.cli.load_config")
+    @patch("src.openjaw.cli.validate_config")
+    @patch("src.openjaw.cli.setup_logging")
     @patch("src.openjaw.memory.session.SessionManager")
     def test_020_list_sessions_command(
         self, mock_session_manager_class, mock_setup_logging, mock_validate_config, mock_load_config
