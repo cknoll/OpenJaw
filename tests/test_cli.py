@@ -80,9 +80,14 @@ class TestCLISessionArguments(unittest.TestCase):
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
     def _mock_config(self):
-        pass
+        """Create a mock config for testing."""
+        mock_config = MagicMock()
+        mock_config.memory.sessions_directory = str(self.sessions_dir)
+        mock_config.logging.level = "INFO"
+        mock_config.logging.directory = str(Path(self.temp_dir) / "logs")
+        mock_config.DEVMODE = False
+        return mock_config
 
-    # TODO-AIDER: move all config-related mocking to `_mock_config`
     @patch("src.openjaw.cli.load_config")
     def test_060_session_argument_does_not_raise_typeerror(self, mock_load_config):
         """Test --session argument does not raise TypeError about session_id.
@@ -90,12 +95,7 @@ class TestCLISessionArguments(unittest.TestCase):
         This test verifies that passing --session to the CLI does not cause:
         TypeError: interactive_loop() got an unexpected keyword argument 'session_id'
         """
-        # Setup mock config
-        mock_config = MagicMock()
-        mock_config.memory.sessions_directory = str(self.sessions_dir)
-        mock_config.logging.level = "INFO"
-        mock_config.logging.directory = str(Path(self.temp_dir) / "logs")
-        mock_config.DEVMODE = False
+        mock_config = self._mock_config()
         mock_load_config.return_value = mock_config
 
         # Set up CLI args with session
@@ -121,12 +121,7 @@ class TestCLISessionArguments(unittest.TestCase):
         self, mock_session_manager_class, mock_setup_logging, mock_validate_config, mock_load_config
     ):
         """Test --list-sessions command lists available sessions."""
-        # Setup mock config
-        mock_config = MagicMock()
-        mock_config.memory.sessions_directory = str(self.sessions_dir)
-        mock_config.logging.level = "INFO"
-        mock_config.logging.directory = str(Path(self.temp_dir) / "logs")
-        mock_config.DEVMODE = False
+        mock_config = self._mock_config()
         mock_load_config.return_value = mock_config
 
         # Setup mock SessionManager
@@ -165,12 +160,7 @@ class TestCLISessionArguments(unittest.TestCase):
         self, mock_session_manager_class, mock_setup_logging, mock_validate_config, mock_load_config
     ):
         """Test --list-sessions with no sessions shows appropriate message."""
-        # Setup mock config
-        mock_config = MagicMock()
-        mock_config.memory.sessions_directory = str(self.sessions_dir)
-        mock_config.logging.level = "INFO"
-        mock_config.logging.directory = str(Path(self.temp_dir) / "logs")
-        mock_config.DEVMODE = False
+        mock_config = self._mock_config()
         mock_load_config.return_value = mock_config
 
         # Setup mock SessionManager with empty list
@@ -210,12 +200,7 @@ class TestCLISessionArguments(unittest.TestCase):
         self, mock_setup_logging, mock_validate_config, mock_load_config, mock_interactive_loop, mock_asyncio_run
     ):
         """Test --session argument is passed to interactive_loop."""
-        # Setup mock config
-        mock_config = MagicMock()
-        mock_config.memory.sessions_directory = str(self.sessions_dir)
-        mock_config.logging.level = "INFO"
-        mock_config.logging.directory = str(Path(self.temp_dir) / "logs")
-        mock_config.DEVMODE = False
+        mock_config = self._mock_config()
         mock_load_config.return_value = mock_config
 
         # Set up CLI args with session
@@ -237,12 +222,7 @@ class TestCLISessionArguments(unittest.TestCase):
         self, mock_setup_logging, mock_validate_config, mock_load_config, mock_interactive_loop, mock_asyncio_run
     ):
         """Test --new-session forces creation of new session."""
-        # Setup mock config
-        mock_config = MagicMock()
-        mock_config.memory.sessions_directory = str(self.sessions_dir)
-        mock_config.logging.level = "INFO"
-        mock_config.logging.directory = str(Path(self.temp_dir) / "logs")
-        mock_config.DEVMODE = False
+        mock_config = self._mock_config()
         mock_load_config.return_value = mock_config
 
         # Set up CLI args with --new-session
