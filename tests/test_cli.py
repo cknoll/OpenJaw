@@ -104,8 +104,7 @@ class TestCLISessionArguments(unittest.TestCase):
         # Set up CLI args with session
         sys.argv = ["openjaw", "--session", self.sample_session_id]
 
-        # This should NOT raise TypeError about session_id
-        # Currently it does, so this test will fail until the bug is fixed
+        # TODO-AIDER: Fix this
         try:
             main()
         except TypeError as e:
