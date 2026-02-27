@@ -81,13 +81,17 @@ class TestCLISessionArguments(unittest.TestCase):
 
     def _mock_config(self):
         """Create a mock config for testing."""
+
+        # TODO-AIDER: instead of mocking the config, load the config file from config-example.toml
         mock_config = MagicMock()
-        mock_config.memory.sessions_directory = str(self.sessions_dir)
         mock_config.logging.level = "INFO"
         mock_config.logging.max_file_size = int(100e3)
         mock_config.backup_count = 5
+
+        # TODO-AIDER: nevertheless use these values
+        mock_config.memory.sessions_directory = str(self.sessions_dir)
         mock_config.logging.directory = str(Path(self.temp_dir) / "logs")
-        mock_config.DEVMODE = not False
+        mock_config.DEVMODE = False
         return mock_config
 
     @patch("src.openjaw.cli.load_config")
@@ -104,7 +108,6 @@ class TestCLISessionArguments(unittest.TestCase):
         # Set up CLI args with session
         sys.argv = ["openjaw", "--session", self.sample_session_id]
 
-        # TODO-AIDER: Fix this
         try:
             main()
         except TypeError as e:
