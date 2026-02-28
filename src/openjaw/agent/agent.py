@@ -104,6 +104,8 @@ class Agent:
 
                     # Format result for LLM and add to conversation
                     formatted_result = self.tool_executor.format_result_for_llm(tool_result)
+                    self.logger.debug(f"Tool result string for LLM: {formatted_result}")
+
                     self.conversation_history.append({"role": "user", "content": formatted_result})
 
                 # Get final response from LLM after tool execution
