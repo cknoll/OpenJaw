@@ -75,7 +75,13 @@ class Agent:
 
             # Send conversation to LLM with tools
             async with self.llm_client as client:
-                response = await client.chat(messages=self.conversation_history, tools=tools)
+                response_object = await client.chat(messages=self.conversation_history, tools=tools)
+
+            # check if coroutine (this is the case in some debugging scenarios)
+            if isinstance(response_object, asyncio.Task):
+                response_object = await response_object
+            else:
+                response = response_object
 
             self.logger.debug(f"Raw LLM response: {response}")
             self.logger.debug(f"Tool calls: {response.tool_calls}")

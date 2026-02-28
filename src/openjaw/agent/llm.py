@@ -175,6 +175,7 @@ class LLMClient:
                     raise LLMClientError(f"OpenAI API error {response.status}: {error_text}")
 
                 data = await response.json()
+                self.logger.debug(data)
                 return self._parse_openai_response(data, model.name)
 
         except aiohttp.ClientError as e:
@@ -238,11 +239,19 @@ class LLMClient:
 
         if message.get("tool_calls"):
             for tool_call in message["tool_calls"]:
+
+                # preprocess tool_call_args (because llm might deliver them badly)
+                tool_call_args = tool_call["function"]["arguments"]
+                assert isinstance(tool_call_args, str)
+
+                if tool_call_args.endswith("}") and tool_call_args.count("}") > tool_call_args.count("{"):
+                    tool_call_args = "{{}".format(tool_call_args)
+
                 tool_calls.append(
                     ToolCall(
                         id=tool_call["id"],
                         name=tool_call["function"]["name"],
-                        arguments=json.loads(tool_call["function"]["arguments"]),
+                        arguments=json.loads(tool_call_args),
                     )
                 )
 
