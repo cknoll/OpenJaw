@@ -100,6 +100,8 @@ class Agent:
                     # Execute the tool
                     tool_result = await self.tool_executor.execute(tool_call.name, tool_call.arguments)
 
+                    self.logger.debug(f"Tool {tool_call.name} result: {tool_result.result}")
+
                     # Format result for LLM and add to conversation
                     formatted_result = self.tool_executor.format_result_for_llm(tool_result)
                     self.conversation_history.append({"role": "user", "content": formatted_result})
