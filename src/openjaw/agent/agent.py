@@ -86,9 +86,28 @@ class Agent:
             self.logger.debug(f"Raw LLM response: {response}")
             self.logger.debug(f"Tool calls: {response.tool_calls}")
 
-            # Handle tool calls if present
-            if response.tool_calls:
+            # Handle tool calls in a loop to allow multiple rounds
+            while response.tool_calls:
                 self.logger.info(f"Executing {len(response.tool_calls)} tool calls")
+
+                # Build the confirmation message with tool names and args
+                tools_description = "The agent wants to execute the following tools:\n"
+                for tc in response.tool_calls:
+                    tools_description += f"  - {tc.name}: {tc.arguments}\n"
+
+                self.logger.info(tools_description)
+
+                # Ask for confirmation
+                confirm = input(f"{tools_description}Confirm (Y/n)? ")
+                if confirm.lower() not in ("", "y", "yes"):
+                    self.logger.info("Tool execution cancelled by user")
+                    # Add a message to the conversation indicating cancellation
+                    self.conversation_history.append({"role": "assistant", "content": response.content})
+                    self.conversation_history.append({
+                        "role": "user",
+                        "content": "Tool execution was cancelled by the user."
+                    })
+                    break
 
                 # Add assistant message with tool calls to history
                 self.conversation_history.append({"role": "assistant", "content": response.content})
@@ -108,9 +127,12 @@ class Agent:
 
                     self.conversation_history.append({"role": "user", "content": formatted_result})
 
-                # Get final response from LLM after tool execution
+                # Get next response from LLM after tool execution (may have more tool calls)
                 async with self.llm_client as client:
                     response = await client.chat(messages=self.conversation_history, tools=tools)
+
+                self.logger.debug(f"Raw LLM response: {response}")
+                self.logger.debug(f"Tool calls: {response.tool_calls}")
             # Add final assistant response to conversation history
             self.conversation_history.append({"role": "assistant", "content": response.content})
 
